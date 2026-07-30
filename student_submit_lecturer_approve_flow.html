@@ -1,0 +1,440 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); color: var(--color-text-primary); font-size: 14px; }
+h2.sr-only { position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0); }
+
+.tabs { display:flex; gap:0; border-bottom:2px solid #8B1A1A; margin-bottom:16px; }
+.tab { padding:10px 18px; font-size:13px; font-weight:500; cursor:pointer; border:none; background:none; color:var(--color-text-secondary); border-bottom:2px solid transparent; margin-bottom:-2px; display:flex; align-items:center; gap:6px; }
+.tab.active { color:#8B1A1A; border-bottom-color:#8B1A1A; }
+.tab:hover:not(.active) { color:var(--color-text-primary); background:var(--color-background-secondary); }
+
+.panel { display:none; }
+.panel.active { display:block; }
+
+.top-bar { background:#6B1010; padding:5px 14px; font-size:11px; color:rgba(255,255,255,0.8); display:flex; justify-content:space-between; margin-bottom:0; }
+.nav-bar { background:#fff; border-bottom:3px solid #8B1A1A; padding:9px 14px; display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.brand { display:flex; align-items:center; gap:8px; }
+.brand-seal { width:32px; height:32px; border-radius:50%; background:#8B1A1A; border:2px solid #B8860B; display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0; }
+.brand-name { font-size:12px; font-weight:500; color:#8B1A1A; text-transform:uppercase; letter-spacing:0.4px; }
+.brand-sub { font-size:10px; color:var(--color-text-secondary); }
+.user-chip { display:flex; align-items:center; gap:7px; font-size:12px; color:var(--color-text-secondary); }
+.avatar { width:26px; height:26px; border-radius:50%; font-size:10px; font-weight:500; display:flex; align-items:center; justify-content:center; }
+.av-student { background:var(--color-background-info); color:var(--color-text-info); }
+.av-staff { background:#FBE8E8; color:#8B1A1A; }
+
+.page-bg { background:#F9F6F1; padding:14px; border-radius:0 0 8px 8px; }
+
+.card { background:#fff; border:0.5px solid #DDD5CC; border-radius:10px; padding:14px 16px; margin-bottom:12px; }
+.card:last-child { margin-bottom:0; }
+
+.section-label { font-size:10px; font-weight:500; text-transform:uppercase; letter-spacing:0.6px; color:var(--color-text-secondary); margin-bottom:8px; }
+
+.field-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+.field-grid.full { grid-template-columns:1fr; }
+.field-group { display:flex; flex-direction:column; gap:4px; }
+.field-label { font-size:10px; font-weight:500; text-transform:uppercase; letter-spacing:0.5px; color:var(--color-text-secondary); }
+.field-val { padding:8px 10px; border-radius:6px; border:0.5px solid #DDD5CC; font-size:13px; color:var(--color-text-primary); background:#fff; }
+.field-val.locked { background:var(--color-background-secondary); color:var(--color-text-secondary); }
+.field-val select { border:none; background:none; width:100%; font-size:13px; color:var(--color-text-primary); outline:none; }
+.field-val textarea { border:none; background:none; width:100%; font-size:13px; color:var(--color-text-primary); outline:none; resize:none; min-height:60px; }
+
+.divider { border:none; border-top:0.5px solid #DDD5CC; margin:12px 0; }
+
+.btn-row { display:flex; gap:8px; margin-top:12px; }
+.btn { padding:8px 16px; font-size:13px; font-weight:500; border-radius:6px; cursor:pointer; border:0.5px solid; display:flex; align-items:center; gap:6px; }
+.btn-primary { background:#8B1A1A; color:#fff; border-color:#8B1A1A; }
+.btn-green { background:#2E7D32; color:#fff; border-color:#2E7D32; }
+.btn-red { background:var(--color-background-danger); color:var(--color-text-danger); border-color:var(--color-border-danger); }
+.btn-ghost { background:none; color:var(--color-text-secondary); border-color:#DDD5CC; }
+.btn-info { background:var(--color-background-info); color:var(--color-text-info); border-color:var(--color-border-info); }
+
+.badge { display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:20px; font-size:11px; font-weight:500; }
+.b-pending { background:var(--color-background-warning); color:var(--color-text-warning); }
+.b-review { background:var(--color-background-info); color:var(--color-text-info); }
+.b-approved { background:var(--color-background-success); color:var(--color-text-success); }
+.b-declined { background:var(--color-background-danger); color:var(--color-text-danger); }
+.b-forwarded { background:#F3E8FF; color:#6B21A8; }
+
+.upload-zone { border:1.5px dashed #DDD5CC; border-radius:8px; padding:18px; text-align:center; color:var(--color-text-secondary); font-size:13px; cursor:pointer; }
+.upload-zone:hover { border-color:#8B1A1A; background:var(--color-background-secondary); }
+.upload-zone i { font-size:24px; display:block; margin-bottom:6px; color:#8B1A1A; }
+
+.step-flow { display:flex; align-items:center; gap:0; flex-wrap:wrap; margin-bottom:14px; }
+.step-box { padding:8px 14px; font-size:12px; font-weight:500; background:var(--color-background-secondary); border:0.5px solid #DDD5CC; flex:1; text-align:center; }
+.step-box:first-child { border-radius:6px 0 0 6px; }
+.step-box:last-child { border-radius:0 6px 6px 0; }
+.step-box.s-student { background:#FBE8E8; color:#8B1A1A; border-color:#E9B8B8; }
+.step-box.s-system { background:var(--color-background-secondary); color:var(--color-text-secondary); border-color:#DDD5CC; }
+.step-box.s-staff { background:#E8F5E9; color:#2E7D32; border-color:#A5D6A7; }
+.step-box.active { border-width:1.5px; }
+.step-arrow { font-size:16px; color:#DDD5CC; flex-shrink:0; }
+
+.inbox-item { padding:12px 14px; border-bottom:0.5px solid #DDD5CC; cursor:pointer; transition:background 0.1s; }
+.inbox-item:last-child { border-bottom:none; }
+.inbox-item:hover { background:var(--color-background-secondary); }
+.inbox-item.unread { border-left:3px solid #8B1A1A; padding-left:11px; }
+.inbox-meta { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:4px; }
+.inbox-title { font-size:13px; font-weight:500; }
+.inbox-sub { font-size:12px; color:var(--color-text-secondary); }
+.inbox-time { font-size:11px; color:var(--color-text-tertiary); flex-shrink:0; margin-left:8px; }
+
+.detail-box { background:var(--color-background-secondary); border-radius:8px; padding:12px 14px; margin-bottom:10px; }
+.detail-box .field-grid { margin-bottom:0; }
+
+.action-note { border:0.5px solid #DDD5CC; border-radius:6px; padding:8px 10px; font-size:13px; width:100%; min-height:56px; color:var(--color-text-primary); background:#fff; resize:none; margin-top:8px; }
+
+.timeline { padding-left:2px; }
+.tl-item { display:flex; gap:10px; padding-bottom:12px; }
+.tl-item:last-child { padding-bottom:0; }
+.tl-left { display:flex; flex-direction:column; align-items:center; }
+.tl-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; margin-top:3px; }
+.tl-dot.done { background:#2E7D32; }
+.tl-dot.active { background:#1565C0; }
+.tl-dot.wait { background:#DDD5CC; }
+.tl-line { width:1.5px; flex:1; background:#DDD5CC; margin:3px 0; }
+.tl-title { font-size:13px; font-weight:500; }
+.tl-sub { font-size:12px; color:var(--color-text-secondary); margin-top:1px; }
+.tl-meta { font-size:11px; color:var(--color-text-tertiary); margin-top:2px; }
+.tl-office { display:inline-flex; align-items:center; gap:4px; font-size:11px; background:var(--color-background-secondary); color:var(--color-text-secondary); padding:2px 8px; border-left:2px solid #8B1A1A; margin-top:4px; }
+
+.notice { padding:10px 14px; border-radius:6px; font-size:12px; display:flex; gap:8px; align-items:flex-start; margin-bottom:10px; }
+.notice-info { background:var(--color-background-info); color:var(--color-text-info); }
+.notice-warn { background:var(--color-background-warning); color:var(--color-text-warning); }
+.notice-success { background:var(--color-background-success); color:var(--color-text-success); }
+</style>
+
+<h2 class="sr-only">Student file submission and lecturer approval system — two portal views with full submission, inbox, and approval flows</h2>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('student')"><i class="ti ti-user" aria-hidden="true"></i> Student portal</button>
+  <button class="tab" onclick="showTab('lecturer')"><i class="ti ti-school" aria-hidden="true"></i> Lecturer / Staff inbox</button>
+  <button class="tab" onclick="showTab('tracking')"><i class="ti ti-radar" aria-hidden="true"></i> Student tracking view</button>
+  <button class="tab" onclick="showTab('flow')"><i class="ti ti-git-branch" aria-hidden="true"></i> Full flow</button>
+</div>
+
+<!-- STUDENT PORTAL -->
+<div class="panel active" id="t-student">
+  <div class="top-bar"><span>KU File Tracking — Student Portal</span><span>fts.kabarak.ac.ke/student</span></div>
+  <div class="nav-bar">
+    <div class="brand">
+      <div class="brand-seal">📁</div>
+      <div><div class="brand-name">File Tracking System</div><div class="brand-sub">Student portal</div></div>
+    </div>
+    <div class="user-chip"><div class="avatar av-student">JW</div><span>Jane Wanjiku · KU/2023/04721</span></div>
+  </div>
+  <div class="page-bg">
+
+    <div class="notice notice-info"><i class="ti ti-info-circle" aria-hidden="true"></i><span>Your submission goes directly to the relevant lecturer or office. You will be notified by email when it is reviewed.</span></div>
+
+    <div class="card">
+      <p class="section-label">Submit a new document or request</p>
+
+      <div class="field-grid">
+        <div class="field-group">
+          <span class="field-label">Your name</span>
+          <span class="field-val locked">Jane Wanjiku Njoroge</span>
+        </div>
+        <div class="field-group">
+          <span class="field-label">Student ID</span>
+          <span class="field-val locked">KU/2023/04721</span>
+        </div>
+      </div>
+
+      <div class="field-grid">
+        <div class="field-group">
+          <span class="field-label">School</span>
+          <div class="field-val"><select><option>School of Science &amp; Technology</option><option>School of Business</option><option>School of Education</option></select></div>
+        </div>
+        <div class="field-group">
+          <span class="field-label">Department</span>
+          <div class="field-val"><select><option>Computer Science</option><option>Mathematics</option><option>Physics</option></select></div>
+        </div>
+      </div>
+
+      <div class="field-grid">
+        <div class="field-group">
+          <span class="field-label">Submit to</span>
+          <div class="field-val"><select><option>My class lecturer</option><option>Head of Department</option><option>Dean of School</option><option>Registrar's Office</option><option>Finance Office</option><option>Student Affairs</option></select></div>
+        </div>
+        <div class="field-group">
+          <span class="field-label">Request type</span>
+          <div class="field-val"><select><option>Exam retake / supplementary</option><option>Grade appeal</option><option>Course addition / drop</option><option>Attachment / internship letter</option><option>Fee structure / waiver</option><option>Transfer of institution</option><option>Medical deferral</option><option>General inquiry</option></select></div>
+        </div>
+      </div>
+
+      <div class="field-grid full">
+        <div class="field-group">
+          <span class="field-label">Subject / title of request</span>
+          <div class="field-val"><textarea placeholder="Briefly describe what you are requesting...">Request for supplementary exam — CSC 302 (Medical grounds)</textarea></div>
+        </div>
+      </div>
+
+      <div class="field-grid full">
+        <div class="field-group">
+          <span class="field-label">Supporting documents</span>
+          <div class="upload-zone"><i class="ti ti-upload" aria-hidden="true"></i>Click to attach files (PDF, JPG, DOCX — max 5MB each)<br><span style="font-size:11px;margin-top:4px;display:block;opacity:0.7">Medical certificate.pdf · 1 file attached</span></div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary"><i class="ti ti-send" aria-hidden="true"></i> Submit request</button>
+        <button class="btn btn-ghost">Save draft</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="section-label">My previous submissions</p>
+      <div style="border:0.5px solid #DDD5CC;border-radius:8px;overflow:hidden">
+        <div class="inbox-item">
+          <div class="inbox-meta"><span class="inbox-title">Exam retake request — CSC 302</span><span class="badge b-review">With lecturer</span></div>
+          <div class="inbox-sub">Ref: KU/CS/2026/00142 · Submitted 25 Jun 2026</div>
+        </div>
+        <div class="inbox-item">
+          <div class="inbox-meta"><span class="inbox-title">Fee waiver application</span><span class="badge b-approved">Approved</span></div>
+          <div class="inbox-sub">Ref: KU/FIN/2026/00089 · Submitted 10 May 2026</div>
+        </div>
+        <div class="inbox-item">
+          <div class="inbox-meta"><span class="inbox-title">Attachment letter request</span><span class="badge b-declined">Declined</span></div>
+          <div class="inbox-sub">Ref: KU/CS/2026/00071 · Submitted 2 Apr 2026</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LECTURER INBOX -->
+<div class="panel" id="t-lecturer">
+  <div class="top-bar"><span>KU File Tracking — Staff Portal</span><span>fts.kabarak.ac.ke/staff</span></div>
+  <div class="nav-bar">
+    <div class="brand">
+      <div class="brand-seal">📁</div>
+      <div><div class="brand-name">File Tracking System</div><div class="brand-sub">Staff portal</div></div>
+    </div>
+    <div class="user-chip"><div class="avatar av-staff">PK</div><span>Dr. P. Kipchoge · HOD, Computer Science</span></div>
+  </div>
+  <div class="page-bg">
+
+    <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:12px">
+
+      <div>
+        <div class="card" style="padding:0;overflow:hidden">
+          <div style="padding:10px 14px;background:var(--color-background-secondary);border-bottom:0.5px solid #DDD5CC;display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:12px;font-weight:500">Student submissions</span>
+            <span class="badge b-pending">3 new</span>
+          </div>
+          <div class="inbox-item unread" onclick="selectItem(this)">
+            <div class="inbox-meta"><span class="inbox-title">Exam retake — CSC 302</span><span class="inbox-time">Today</span></div>
+            <div class="inbox-sub">Jane Wanjiku · KU/2023/04721</div>
+            <div style="margin-top:5px"><span class="badge b-pending">Pending review</span></div>
+          </div>
+          <div class="inbox-item unread" onclick="selectItem(this)">
+            <div class="inbox-meta"><span class="inbox-title">Grade appeal — CSC 401</span><span class="inbox-time">Yesterday</span></div>
+            <div class="inbox-sub">Brian Mwenda · KU/2022/03812</div>
+            <div style="margin-top:5px"><span class="badge b-pending">Pending review</span></div>
+          </div>
+          <div class="inbox-item" onclick="selectItem(this)">
+            <div class="inbox-meta"><span class="inbox-title">Internship letter request</span><span class="inbox-time">23 Jun</span></div>
+            <div class="inbox-sub">Esther Chebet · KU/2023/05101</div>
+            <div style="margin-top:5px"><span class="badge b-review">Reviewing</span></div>
+          </div>
+          <div class="inbox-item" onclick="selectItem(this)">
+            <div class="inbox-meta"><span class="inbox-title">Course drop — CSC 310</span><span class="inbox-time">20 Jun</span></div>
+            <div class="inbox-sub">James Ngetich · KU/2024/00214</div>
+            <div style="margin-top:5px"><span class="badge b-approved">Approved</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+            <div>
+              <div style="font-size:11px;font-family:var(--font-mono);color:var(--color-text-secondary);margin-bottom:3px">KU/CS/2026/00142</div>
+              <div style="font-size:15px;font-weight:500">Exam retake request — CSC 302</div>
+            </div>
+            <span class="badge b-pending">Pending your review</span>
+          </div>
+
+          <div class="detail-box">
+            <div class="field-grid">
+              <div class="field-group"><span class="field-label">Student</span><span style="font-size:13px;font-weight:500">Jane Wanjiku Njoroge</span></div>
+              <div class="field-group"><span class="field-label">Student ID</span><span style="font-size:13px">KU/2023/04721</span></div>
+            </div>
+            <div class="field-grid" style="margin-top:8px;margin-bottom:0">
+              <div class="field-group"><span class="field-label">Request type</span><span style="font-size:13px">Exam retake / supplementary</span></div>
+              <div class="field-group"><span class="field-label">Submitted</span><span style="font-size:13px">25 Jun 2026, 9:14 AM</span></div>
+            </div>
+          </div>
+
+          <div class="field-group" style="margin-bottom:10px">
+            <span class="field-label">Student's description</span>
+            <div style="font-size:13px;color:var(--color-text-primary);padding:8px 0;line-height:1.6">I was unable to sit the CSC 302 CAT on 18 June due to hospitalization. I have attached my medical certificate from Nakuru County Hospital. I kindly request to be considered for a supplementary assessment.</div>
+          </div>
+
+          <div style="display:flex;gap:8px;align-items:center;padding:8px 10px;background:var(--color-background-secondary);border-radius:6px;margin-bottom:10px">
+            <i class="ti ti-paperclip" style="color:#8B1A1A" aria-hidden="true"></i>
+            <span style="font-size:13px">Medical certificate.pdf</span>
+            <button class="btn btn-ghost" style="padding:3px 10px;font-size:11px;margin-left:auto"><i class="ti ti-download" aria-hidden="true"></i> View</button>
+          </div>
+
+          <hr class="divider">
+          <p class="section-label">Your decision</p>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+            <button class="btn btn-green"><i class="ti ti-check" aria-hidden="true"></i> Approve</button>
+            <button class="btn btn-red"><i class="ti ti-x" aria-hidden="true"></i> Decline</button>
+            <button class="btn btn-info"><i class="ti ti-arrow-right" aria-hidden="true"></i> Forward to HOD</button>
+            <button class="btn btn-ghost"><i class="ti ti-message" aria-hidden="true"></i> Request more info</button>
+          </div>
+
+          <textarea class="action-note" placeholder="Add a note with your decision (required before submitting)..."></textarea>
+
+          <div class="notice notice-warn" style="margin-top:10px;margin-bottom:0"><i class="ti ti-alert-triangle" aria-hidden="true"></i><span>Your note will be visible to the student as a general status update, but exact wording stays internal. Student only sees the decision outcome.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STUDENT TRACKING -->
+<div class="panel" id="t-tracking">
+  <div class="top-bar"><span>KU File Tracking — Student Portal</span><span>fts.kabarak.ac.ke/student</span></div>
+  <div class="nav-bar">
+    <div class="brand">
+      <div class="brand-seal">📁</div>
+      <div><div class="brand-name">File Tracking System</div><div class="brand-sub">Student portal</div></div>
+    </div>
+    <div class="user-chip"><div class="avatar av-student">JW</div><span>Jane Wanjiku · KU/2023/04721</span></div>
+  </div>
+  <div class="page-bg">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+        <div>
+          <div style="font-size:11px;font-family:var(--font-mono);color:var(--color-text-secondary);margin-bottom:3px">KU/CS/2026/00142</div>
+          <div style="font-size:15px;font-weight:500">Exam retake request — CSC 302</div>
+          <div style="font-size:12px;color:var(--color-text-secondary);margin-top:2px">Submitted 25 Jun 2026</div>
+        </div>
+        <span class="badge b-review">Under review</span>
+      </div>
+      <hr class="divider">
+      <p class="section-label">Progress</p>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-left"><div class="tl-dot done"></div><div class="tl-line"></div></div>
+          <div>
+            <div class="tl-title">Submitted successfully</div>
+            <div class="tl-office"><i class="ti ti-building" aria-hidden="true"></i> Computer Science Dept</div>
+            <div class="tl-meta">25 Jun 2026, 9:14 AM</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-left"><div class="tl-dot active"></div><div class="tl-line"></div></div>
+          <div>
+            <div class="tl-title">Currently under review</div>
+            <div class="tl-office"><i class="ti ti-building" aria-hidden="true"></i> Computer Science Dept</div>
+            <div class="tl-meta">Since 25 Jun 2026, 9:15 AM</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-left"><div class="tl-dot wait"></div><div class="tl-line"></div></div>
+          <div>
+            <div class="tl-title" style="color:var(--color-text-tertiary)">Decision</div>
+            <div class="tl-sub">Awaiting approval, forwarding, or decline</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-left"><div class="tl-dot wait"></div></div>
+          <div>
+            <div class="tl-title" style="color:var(--color-text-tertiary)">Outcome communicated</div>
+            <div class="tl-sub">You will receive an email notification</div>
+          </div>
+        </div>
+      </div>
+      <hr class="divider">
+      <div class="notice notice-warn" style="margin-bottom:0"><i class="ti ti-clock" aria-hidden="true"></i><span>Expected response within <strong>3 working days</strong>. If no update by 30 Jun 2026, you may follow up at the department office.</span></div>
+    </div>
+
+    <div class="card">
+      <p class="section-label">What you can and cannot see</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div>
+          <div style="font-size:12px;font-weight:500;color:#2E7D32;margin-bottom:6px"><i class="ti ti-check" aria-hidden="true"></i> Visible to you</div>
+          <ul style="list-style:none;font-size:12px;display:flex;flex-direction:column;gap:5px">
+            <li style="display:flex;gap:6px;align-items:flex-start"><i class="ti ti-point-filled" style="color:#2E7D32;font-size:10px;margin-top:3px" aria-hidden="true"></i>Which office currently holds your request</li>
+            <li style="display:flex;gap:6px;align-items:flex-start"><i class="ti ti-point-filled" style="color:#2E7D32;font-size:10px;margin-top:3px" aria-hidden="true"></i>Every stage it has passed through</li>
+            <li style="display:flex;gap:6px;align-items:flex-start"><i class="ti ti-point-filled" style="color:#2E7D32;font-size:10px;margin-top:3px" aria-hidden="true"></i>Overall status and expected date</li>
+            <li style="display:flex;gap:6px;align-items:flex-start"><i class="ti ti-point-filled" style="color:#2E7D32;font-size:10px;margin-top:3px" aria-hidden="true"></i>Final decision (Approved / Declined)</li>
+            <li style="display:flex;gap:6px;align-items:flex-start"><i class="ti ti-point-filled" style="color:#2E7D32;font-size:10px;margin-top:3px" aria-hidden="true"></i>A general outcome note if staff adds one</li>
+          </ul>
+        </div>
+        <div>
+          <div style="font-size:12px;font-weight:500;color:var(--color-text-danger);margin-bottom:6px"><i class="ti ti-x" aria-hidden="true"></i> Hidden from you</div>
+          <ul style="list-style:none;font-size:12px;display:flex;flex-direction:column;gap:5px">
+            <li style="display:flex;gap:6px;align-items:flex-start"><i class="ti ti-point-filled" style="color:var(--color-text-danger);font-size:10px;margin-top:3px" aria-hidden="true"></i>Individual staff member names</li>
+            <li style="display:flex;gap:6px;align-items:flex-start"><i class="ti ti-point-filled" style="color:var(--color-text-danger);font-size:10px;margin-top:3px" aria-hidden="true"></i>Internal staff notes and comments</li>
+            <li style="display:flex;gap:6px;align-items:flex-start"><i class="ti ti-point-filled" style="color:var(--color-text-danger);font-size:10px;margin-top:3px" aria-hidden="true"></i>Reason a file was forwarded onward</li>
+            <li style="display:flex;gap:6px;align-items:flex-start"><i class="ti ti-point-filled" style="color:var(--color-text-danger);font-size:10px;margin-top:3px" aria-hidden="true"></i>Other students' files</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FULL FLOW -->
+<div class="panel" id="t-flow">
+  <div class="page-bg" style="border-radius:8px">
+    <p class="section-label" style="margin-bottom:12px">End-to-end flow — student submission to outcome</p>
+
+    <div class="step-flow">
+      <div class="step-box s-student">Student submits digitally</div>
+      <span class="step-arrow">›</span>
+      <div class="step-box s-system">Ref. no. auto-generated</div>
+      <span class="step-arrow">›</span>
+      <div class="step-box s-staff">Lands in lecturer's inbox</div>
+      <span class="step-arrow">›</span>
+      <div class="step-box s-staff">Lecturer reviews</div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px">
+      <div class="card" style="border-color:#A5D6A7">
+        <div style="font-size:12px;font-weight:500;color:#2E7D32;margin-bottom:6px"><i class="ti ti-check" aria-hidden="true"></i> Lecturer approves</div>
+        <div style="font-size:12px;color:var(--color-text-secondary);line-height:1.6">Adds approval note → Student notified by email → Status updates to Approved → File stays in staff system for record</div>
+      </div>
+      <div class="card" style="border-color:var(--color-border-danger)">
+        <div style="font-size:12px;font-weight:500;color:var(--color-text-danger);margin-bottom:6px"><i class="ti ti-x" aria-hidden="true"></i> Lecturer declines</div>
+        <div style="font-size:12px;color:var(--color-text-secondary);line-height:1.6">Adds reason note → Student notified by email → Status updates to Declined → Student can resubmit with corrections</div>
+      </div>
+      <div class="card" style="border-color:#DDD5CC">
+        <div style="font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:6px"><i class="ti ti-arrow-right" aria-hidden="true"></i> Lecturer forwards</div>
+        <div style="font-size:12px;color:var(--color-text-secondary);line-height:1.6">Sends to HOD / Dean / Registrar → New staff member gets it in their inbox → Student tracking updates to show new office</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="section-label" style="margin-bottom:8px">Key rules that keep this clean</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px">
+        <div style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:0.5px solid #DDD5CC"><i class="ti ti-clock" style="color:#B8860B;flex-shrink:0;margin-top:1px" aria-hidden="true"></i><span>Lecturer has <strong>3 working days</strong> to act before system flags as overdue</span></div>
+        <div style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:0.5px solid #DDD5CC"><i class="ti ti-bell" style="color:#1565C0;flex-shrink:0;margin-top:1px" aria-hidden="true"></i><span>Both student and lecturer get email + in-system notifications at every status change</span></div>
+        <div style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:0.5px solid #DDD5CC"><i class="ti ti-pencil" style="color:#8B1A1A;flex-shrink:0;margin-top:1px" aria-hidden="true"></i><span>Lecturer <strong>must</strong> add a note before approving or declining — no silent decisions</span></div>
+        <div style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:0.5px solid #DDD5CC"><i class="ti ti-lock" style="color:var(--color-text-secondary);flex-shrink:0;margin-top:1px" aria-hidden="true"></i><span>Student sees decision outcome only — internal staff notes stay private</span></div>
+        <div style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:0.5px solid #DDD5CC"><i class="ti ti-refresh" style="color:#2E7D32;flex-shrink:0;margin-top:1px" aria-hidden="true"></i><span>Declined requests can be resubmitted by the student with corrections</span></div>
+        <div style="display:flex;gap:8px;align-items:flex-start;padding:6px 0"><i class="ti ti-file-text" style="color:#6B21A8;flex-shrink:0;margin-top:1px" aria-hidden="true"></i><span>Every action is permanently logged — full audit trail available to Admin</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function showTab(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('t-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+function selectItem(el) {
+  document.querySelectorAll('.inbox-item').forEach(i => i.style.background = '');
+  el.style.background = 'var(--color-background-secondary)';
+}
+</script>

@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign In - Institutional File Tracking Portal{% endblock %}
+
+{% block auth_content %}
+<div class="auth-wrapper">
+    <div class="panel auth-card">
+        <div class="auth-header">
+            <div class="auth-logo">
+                <div class="auth-logo-seal">📁</div>
+                <div style="text-align: left;">
+                    <h1 class="auth-title">File Tracking</h1>
+                    <div class="auth-subtitle">Document Custody Portal</div>
+                </div>
+            </div>
+            <p style="font-size: 13px; color: var(--ku-text-muted); margin-top: 15px; border-bottom: 1px solid var(--ku-border); padding-bottom: 12px;">
+                Secure institutional authentication is required to access document vaults.
+            </p>
+        </div>
+
+        <form action="{{ url_for('auth.login') }}" method="POST" autocomplete="off">
+            <div class="form-group">
+                <label for="email">Institutional Email</label>
+                <input type="email" name="email" id="email" class="form-control" placeholder="e.g., name@university.edu" required autofocus>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" name="password" id="password" class="form-control" placeholder="••••••••" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 15px; padding: 12px 20px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right: 4px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                Authenticate Session
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <span>New user? Staff accounts are created by an administrator.</span>
+            <a href="{{ url_for('auth.register') }}">Register as User</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}User Registration - Institutional File Tracking Portal{% endblock %}
+
+{% block auth_content %}
+<div class="auth-wrapper">
+    <div class="panel auth-card" style="max-width: 600px;">
+        <div class="auth-header">
+            <div class="auth-logo">
+                <div class="auth-logo-seal">📁</div>
+                <div style="text-align: left;">
+                    <h1 class="auth-title">User Registration</h1>
+                    <div class="auth-subtitle">Request access to the institutional file tracking system</div>
+                </div>
+            </div>
+            <p style="font-size: 13px; color: var(--ku-text-muted); margin-top: 15px; border-bottom: 1px solid var(--ku-border); padding-bottom: 12px;">
+                Self-register as a user. Staff accounts are provisioned by the system administrator.
+            </p>
+        </div>
+
+        <form action="{{ url_for('auth.register') }}" method="POST" autocomplete="off">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div class="form-group">
+                    <label for="username">Full Name</label>
+                    <input type="text" name="username" id="username" class="form-control" placeholder="e.g., John Doe" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Institutional Email</label>
+                    <input type="email" name="email" id="email" class="form-control" placeholder="e.g., name@uni.edu" required>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" name="password" id="password" class="form-control" placeholder="Min. 6 characters" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm_password">Confirm Password</label>
+                    <input type="password" name="confirm_password" id="confirm_password" class="form-control" placeholder="Re-enter password" required>
+                </div>
+            </div>
+
+            <!-- Double Cascading Selector for Academic Schools & Departments -->
+            <div class="form-group">
+                <label for="school_select">Academic School / Division</label>
+                <select id="school_select" class="form-control" required>
+                    <option value="" disabled selected>-- Select School/Faculty --</option>
+                    {% for school in departments_by_school.keys() %}
+                        <option value="{{ school }}">{{ school }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="dept_select">Department / Operational Unit</label>
+                <select name="department" id="dept_select" class="form-control" required>
+                    <option value="" disabled selected>-- Choose Academic School First --</option>
+                    {% for school, depts in departments_by_school.items() %}
+                        {% for dept in depts %}
+                            <option value="{{ dept }}" data-school="{{ school }}">{{ dept }}</option>
+                        {% endfor %}
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 15px; padding: 12px 20px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right: 4px;"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
+                Register as User
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <span>Already have an active account?</span>
+            <a href="{{ url_for('auth.login') }}">Login here</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

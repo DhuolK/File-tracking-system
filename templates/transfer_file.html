@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Initiate Custody Transfer - Institutional Portal{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto; width: 100%;">
+    <div class="panel">
+        <div class="panel-header">
+            <div class="panel-title">
+                <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                <span>Initiate Document Custody Transfer</span>
+            </div>
+        </div>
+
+        <div style="padding: 30px;">
+            <p style="color: var(--ku-text-muted); font-size: 13px; margin-bottom: 25px; border-bottom: 1px solid var(--ku-border); padding-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px;">
+                Specify the destination department and provide a transfer dispatch endorsement. The file custody will enter 'In Transit' state.
+            </p>
+
+            <!-- File Metadata Read-Only Header Panel -->
+            <div style="background: var(--ku-offwhite); border: 1px solid var(--ku-border); border-radius: var(--radius-md); padding: 18px; margin-bottom: 25px; display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div>
+                    <span style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--ku-text-muted); font-weight: 700;">System Index ID</span>
+                    <div style="font-weight: 700; font-size: 14px; color: var(--ku-crimson); margin-top: 3px; font-family: 'Merriweather', serif;">
+                        {{ file['file_id'] }}
+                    </div>
+                </div>
+                <div>
+                    <span style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--ku-text-muted); font-weight: 700;">Physical Reference Code</span>
+                    <div style="font-weight: 700; font-size: 14px; color: var(--ku-text); margin-top: 3px; font-family: 'Merriweather', serif;">
+                        {{ file['file_number'] }}
+                    </div>
+                </div>
+                <div style="grid-column: span 2; border-top: 1px solid var(--ku-border); padding-top: 10px; margin-top: 5px;">
+                    <span style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--ku-text-muted); font-weight: 700;">Document Title</span>
+                    <div style="font-weight: 600; font-size: 13px; color: var(--ku-text); margin-top: 3px;">
+                        {{ file['title'] }}
+                    </div>
+                </div>
+            </div>
+
+            <form action="{{ url_for('file.transfer_file', file_id=file['file_id']) }}" method="POST" autocomplete="off">
+                <h3 style="font-family: 'Merriweather', serif; font-size: 14px; margin-bottom: 15px; color: var(--ku-crimson); text-transform: uppercase; letter-spacing: 0.5px;">
+                    Dispatch Destination
+                </h3>
+
+                <div class="form-group">
+                    <label for="receiver_username">Destination Staff Member (Search by name/ID)</label>
+                    <select name="receiver_username" id="receiver_username" class="form-control" required>
+                        <option value="" disabled selected>-- Select Destination Staff --</option>
+                        {% for dept, users in users_by_dept.items() %}
+                            <optgroup label="{{ dept }}">
+                                {% for u in users %}
+                                    <option value="{{ u.username }}">
+                                        {% if u.staff_id %}[{{ u.staff_id }}] {% endif %}{{ u.username }} - {{ u.position }}
+                                    </option>
+                                {% endfor %}
+                            </optgroup>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group" style="display: flex; gap: 15px;">
+                    <div style="flex: 1;">
+                        <label for="transfer_type">Transfer Type / Reason</label>
+                        <select name="transfer_type" id="transfer_type" class="form-control" required>
+                            <option value="For action & forward">For action & forward</option>
+                            <option value="Review only">Review only</option>
+                            <option value="Signature/Endorsement">Signature/Endorsement</option>
+                            <option value="Return to origin">Return to origin</option>
+                            <option value="Permanent Archiving">Permanent Archiving</option>
+                        </select>
+                    </div>
+                    <div style="flex: 1;">
+                        <label for="expected_return_date">Expected Return Date (Optional)</label>
+                        <input type="date" name="expected_return_date" id="expected_return_date" class="form-control">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="remarks">Custodian Dispatch Remarks / Transfer Endorsement</label>
+                    <textarea name="remarks" id="remarks" class="form-control" rows="3" placeholder="Provide operational reasons for custody dispatch (e.g., 'Transferred for credit appraisal check', 'Dispatched for Board review')..." required></textarea>
+                </div>
+
+                <div style="display: flex; gap: 12px; margin-top: 35px;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1; padding: 12px 20px;" data-confirm="Are you sure you want to DISPATCH custody of this file? It will enter 'In Transit' state.">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right: 4px;"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                        Confirm Dispatch
+                    </button>
+                    <a href="{{ url_for('dashboard.view_dashboard') }}" class="btn btn-secondary" style="padding: 0 20px;">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}File Tracking System{% endblock %}</title>
+    <!-- Kabarak University styling applied dynamically -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+
+    <!-- Dynamic Flash Messages Container (Toast Popups) -->
+    <div class="flash-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        <span>{{ message }}</span>
+                        <button class="alert-close">&times;</button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <div class="wrap">
+        {% if g.user %}
+        <!-- TOP UTILITY BAR -->
+        <header class="top-bar">
+            <div class="top-bar-right">
+                <div class="top-bar-user">
+                    <div class="user-avatar">{{ g.user['username'][0].upper() }}</div>
+                    <span><strong>{{ g.user['username'] }}</strong> &nbsp;|&nbsp;</span>
+                    <a href="{{ url_for('auth.logout') }}" style="color: rgba(255,255,255,0.75); font-weight: 600;" data-confirm="Are you sure you want to sign out?">Sign Out</a>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN NAV BAR -->
+        <nav class="main-nav">
+            <div class="brand">
+                <div class="brand-seal">📁</div>
+                <div class="brand-text">
+                    <div class="brand-title">File Tracking<br>System</div>
+                    <div class="brand-sub">Document Management Portal</div>
+                </div>
+            </div>
+
+            <!-- Navigation Links (role-scoped) -->
+            <div class="nav-links">
+                <a href="{{ url_for('dashboard.view_dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard.view_dashboard' %}active{% endif %}">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>
+                    <span>Dashboard</span>
+                </a>
+                
+                <a href="{{ url_for('file.register_file') }}" class="nav-link {% if request.endpoint == 'file.register_file' %}active{% endif %}">
+                    <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
+                    <span>New File</span>
+                </a>
+                
+                <a href="{{ url_for('file.search_files') }}" class="nav-link {% if request.endpoint == 'file.search_files' %}active{% endif %}">
+                    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <span>Track / Search</span>
+                </a>
+
+                {% if session['user_role'] == 'Staff' %}
+                <a href="{{ url_for('dashboard.view_transfers') }}" class="nav-link {% if request.endpoint == 'dashboard.view_transfers' %}active{% endif %}">
+                    <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                    <span>Transfers</span>
+                </a>
+
+                <a href="{{ url_for('dashboard.view_requests') }}" class="nav-link {% if request.endpoint == 'dashboard.view_requests' %}active{% endif %}">
+                    <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                    <span>File Requests</span>
+                </a>
+
+                <a href="{{ url_for('dashboard.view_approvals') }}" class="nav-link {% if request.endpoint == 'dashboard.view_approvals' %}active{% endif %}">
+                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                    <span>Approvals</span>
+                </a>
+                {% endif %}
+
+                {% if session['user_role'] == 'Admin' %}
+                <a href="{{ url_for('dashboard.view_transfers') }}" class="nav-link {% if request.endpoint == 'dashboard.view_transfers' %}active{% endif %}">
+                    <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                    <span>Transfers</span>
+                </a>
+
+                <a href="{{ url_for('auth.manage_users') }}" class="nav-link {% if request.endpoint == 'auth.manage_users' %}active{% endif %}">
+                    <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                    <span>Manage Staff</span>
+                </a>
+                {% endif %}
+
+                <a href="{{ url_for('dashboard.view_profile') }}" class="nav-link {% if request.endpoint == 'dashboard.view_profile' %}active{% endif %}">
+                    <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                    <span>Profile</span>
+                </a>
+            </div>
+
+            <!-- Global Nav Search Bar -->
+            <form action="{{ url_for('file.search_files') }}" method="GET" class="nav-search">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text" name="q" placeholder="Search files, ref no..." value="{{ request.args.get('q', '') }}">
+            </form>
+        </nav>
+
+        <!-- PAGE CONTENT SECTION -->
+        <main class="page">
+            {% block content %}{% endblock %}
+
+            <!-- GREEN INSTITUTIONAL FOOTER STRIP -->
+            <footer class="footer-strip">
+                <span>📋 <strong>Institutional File Tracking System</strong> — Accountable, transparent document custody management</span>
+                <span>v2.5 &nbsp;|&nbsp; ICT Directorate &nbsp;|&nbsp; Current Unit: <strong>{{ g.user['department'] }}</strong></span>
+            </footer>
+        </main>
+
+        {% else %}
+            <!-- Guest Authentications Layout (No Headers/Footers) -->
+            {% block auth_content %}{% endblock %}
+        {% endif %}
+    </div>
+
+    <!-- Core Scripts -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

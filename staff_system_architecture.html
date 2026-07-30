@@ -1,0 +1,627 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); color: var(--color-text-primary); font-size: 14px; }
+h2.sr-only { position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0); }
+
+.section-label {
+  font-size: 11px; font-weight: 500; text-transform: uppercase;
+  letter-spacing: 0.6px; color: var(--color-text-secondary);
+  margin: 0 0 10px;
+}
+
+.step-nav {
+  display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 20px;
+}
+.step-btn {
+  padding: 5px 12px; font-size: 12px; font-weight: 500;
+  border-radius: 20px; border: 0.5px solid var(--color-border-secondary);
+  background: none; cursor: pointer; color: var(--color-text-secondary);
+  transition: all 0.15s;
+}
+.step-btn.active {
+  background: var(--color-background-info);
+  color: var(--color-text-info);
+  border-color: var(--color-border-info);
+}
+
+.panel { display: none; }
+.panel.active { display: block; }
+
+.card {
+  background: var(--color-background-primary);
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-lg);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+.role-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 500;
+}
+.pill-red { background: var(--color-background-danger); color: var(--color-text-danger); }
+.pill-blue { background: var(--color-background-info); color: var(--color-text-info); }
+.pill-green { background: var(--color-background-success); color: var(--color-text-success); }
+.pill-amber { background: var(--color-background-warning); color: var(--color-text-warning); }
+.pill-gray { background: var(--color-background-secondary); color: var(--color-text-secondary); }
+
+.flow-row {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
+}
+.flow-box {
+  padding: 7px 12px; border-radius: var(--border-radius-md);
+  font-size: 12px; font-weight: 500;
+  border: 0.5px solid var(--color-border-secondary);
+  background: var(--color-background-secondary);
+  color: var(--color-text-primary);
+}
+.flow-box.highlight {
+  background: var(--color-background-info);
+  color: var(--color-text-info);
+  border-color: var(--color-border-info);
+}
+.flow-box.success {
+  background: var(--color-background-success);
+  color: var(--color-text-success);
+  border-color: var(--color-border-success);
+}
+.flow-box.warn {
+  background: var(--color-background-warning);
+  color: var(--color-text-warning);
+  border-color: var(--color-border-warning);
+}
+.flow-box.danger {
+  background: var(--color-background-danger);
+  color: var(--color-text-danger);
+  border-color: var(--color-border-danger);
+}
+.flow-arrow { font-size: 14px; color: var(--color-text-tertiary); }
+
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.field-group { display: flex; flex-direction: column; gap: 4px; }
+.field-label {
+  font-size: 10px; font-weight: 500; text-transform: uppercase;
+  letter-spacing: 0.5px; color: var(--color-text-secondary);
+}
+.field-val {
+  padding: 7px 10px; border-radius: var(--border-radius-md);
+  border: 0.5px solid var(--color-border-secondary);
+  font-size: 13px; color: var(--color-text-primary);
+  background: var(--color-background-secondary);
+}
+
+.timeline { position: relative; padding-left: 20px; }
+.tl-item {
+  position: relative; padding: 0 0 14px 16px;
+  border-left: 1.5px solid var(--color-border-secondary);
+}
+.tl-item:last-child { border-left-color: transparent; }
+.tl-dot {
+  position: absolute; left: -5px; top: 4px;
+  width: 9px; height: 9px; border-radius: 50%;
+  border: 1.5px solid var(--color-border-secondary);
+  background: var(--color-background-primary);
+}
+.tl-dot.done { background: var(--color-background-success); border-color: var(--color-border-success); }
+.tl-dot.active { background: var(--color-background-info); border-color: var(--color-border-info); }
+.tl-dot.pending { background: var(--color-background-warning); border-color: var(--color-border-warning); }
+.tl-title { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 2px; }
+.tl-sub { font-size: 12px; color: var(--color-text-secondary); }
+.tl-meta { font-size: 11px; color: var(--color-text-tertiary); margin-top: 3px; }
+
+.check-list { list-style: none; }
+.check-list li {
+  display: flex; align-items: flex-start; gap: 8px;
+  font-size: 13px; padding: 4px 0;
+  border-bottom: 0.5px solid var(--color-border-tertiary);
+}
+.check-list li:last-child { border-bottom: none; }
+.check-icon { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+
+.badge {
+  display: inline-flex; padding: 2px 8px; border-radius: 20px;
+  font-size: 11px; font-weight: 500;
+}
+.badge-info { background: var(--color-background-info); color: var(--color-text-info); }
+.badge-warn { background: var(--color-background-warning); color: var(--color-text-warning); }
+.badge-success { background: var(--color-background-success); color: var(--color-text-success); }
+.badge-danger { background: var(--color-background-danger); color: var(--color-text-danger); }
+.badge-gray { background: var(--color-background-secondary); color: var(--color-text-secondary); }
+
+.divider { border: none; border-top: 0.5px solid var(--color-border-tertiary); margin: 12px 0; }
+
+.reason-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.reason-card {
+  padding: 10px 12px; border-radius: var(--border-radius-md);
+  border: 0.5px solid var(--color-border-secondary);
+  background: var(--color-background-secondary);
+  cursor: pointer;
+}
+.reason-card:hover { border-color: var(--color-border-primary); background: var(--color-background-primary); }
+.reason-title { font-size: 12px; font-weight: 500; margin-bottom: 2px; }
+.reason-sub { font-size: 11px; color: var(--color-text-secondary); }
+
+.staff-hierarchy {
+  display: flex; flex-direction: column; gap: 8px;
+}
+.hierarchy-level {
+  display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+  border-radius: var(--border-radius-md);
+  border-left: 3px solid;
+}
+.hl-red { border-color: var(--color-border-danger); background: var(--color-background-danger); }
+.hl-blue { border-color: var(--color-border-info); background: var(--color-background-info); }
+.hl-green { border-color: var(--color-border-success); background: var(--color-background-success); }
+.hl-amber { border-color: var(--color-border-warning); background: var(--color-background-warning); }
+.hl-gray { border-color: var(--color-border-secondary); background: var(--color-background-secondary); }
+.hl-title { font-size: 13px; font-weight: 500; flex: 1; }
+.hl-caps { font-size: 11px; color: var(--color-text-secondary); }
+
+.action-row { display: flex; gap: 8px; margin-top: 12px; }
+.btn {
+  padding: 7px 14px; font-size: 13px; font-weight: 500;
+  border-radius: var(--border-radius-md); cursor: pointer; border: 0.5px solid;
+}
+.btn-primary { background: var(--color-background-info); color: var(--color-text-info); border-color: var(--color-border-info); }
+.btn-success { background: var(--color-background-success); color: var(--color-text-success); border-color: var(--color-border-success); }
+.btn-danger { background: var(--color-background-danger); color: var(--color-text-danger); border-color: var(--color-border-danger); }
+.btn-ghost { background: none; color: var(--color-text-secondary); border-color: var(--color-border-secondary); }
+</style>
+
+<h2 class="sr-only">Staff file tracking system — full workflow architecture across seven modules</h2>
+
+<div class="step-nav">
+  <button class="step-btn active" onclick="show('identity')"><i class="ti ti-id" aria-hidden="true"></i> Identity & auth</button>
+  <button class="step-btn" onclick="show('hierarchy')"><i class="ti ti-sitemap" aria-hidden="true"></i> Staff hierarchy</button>
+  <button class="step-btn" onclick="show('register')"><i class="ti ti-file-plus" aria-hidden="true"></i> Register a file</button>
+  <button class="step-btn" onclick="show('transfer')"><i class="ti ti-arrow-right-circle" aria-hidden="true"></i> Transfer files</button>
+  <button class="step-btn" onclick="show('request')"><i class="ti ti-inbox" aria-hidden="true"></i> File requests</button>
+  <button class="step-btn" onclick="show('approval')"><i class="ti ti-circle-check" aria-hidden="true"></i> Approvals</button>
+  <button class="step-btn" onclick="show('report')"><i class="ti ti-report" aria-hidden="true"></i> Return & report</button>
+</div>
+
+<!-- IDENTITY & AUTH -->
+<div class="panel active" id="p-identity">
+  <p class="section-label">How staff members are identified and authenticated</p>
+  <div class="grid-2">
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+        <div style="width:40px;height:40px;border-radius:50%;background:var(--color-background-info);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:500;color:var(--color-text-info)">PK</div>
+        <div>
+          <div style="font-size:14px;font-weight:500">Prof. Peter Kipchoge</div>
+          <div style="font-size:12px;color:var(--color-text-secondary)">KU/STAFF/2019/0047</div>
+        </div>
+      </div>
+      <hr class="divider">
+      <div class="field-row">
+        <div class="field-group"><span class="field-label">School</span><span class="field-val">Science &amp; Tech</span></div>
+        <div class="field-group"><span class="field-label">Department</span><span class="field-val">Computer Science</span></div>
+      </div>
+      <div class="field-row">
+        <div class="field-group"><span class="field-label">Position</span><span class="field-val">Senior Lecturer</span></div>
+        <div class="field-group"><span class="field-label">Approval rank</span><span class="field-val"><span class="badge badge-info">Level 2</span></span></div>
+      </div>
+      <div class="field-row">
+        <div class="field-group"><span class="field-label">Email</span><span class="field-val">p.kipchoge@kabarak.ac.ke</span></div>
+        <div class="field-group"><span class="field-label">Status</span><span class="field-val"><span class="badge badge-success">Active</span></span></div>
+      </div>
+    </div>
+    <div class="card">
+      <p class="section-label" style="margin-bottom:10px">Self-registration flow</p>
+      <div class="flow-row"><div class="flow-box highlight">Staff fills form</div><span class="flow-arrow">→</span><div class="flow-box">Uses institutional email</div></div>
+      <div class="flow-row"><div class="flow-box warn">Admin reviews request</div><span class="flow-arrow">→</span><div class="flow-box">1–2 business days</div></div>
+      <div class="flow-row"><div class="flow-box success">Account activated</div><span class="flow-arrow">→</span><div class="flow-box">Email notification sent</div></div>
+      <hr class="divider">
+      <p class="section-label" style="margin-bottom:8px">Registration captures</p>
+      <ul class="check-list">
+        <li><i class="ti ti-check check-icon" style="color:var(--color-text-success)" aria-hidden="true"></i> Full name, staff ID, institutional email</li>
+        <li><i class="ti ti-check check-icon" style="color:var(--color-text-success)" aria-hidden="true"></i> School, department, and position/title</li>
+        <li><i class="ti ti-check check-icon" style="color:var(--color-text-success)" aria-hidden="true"></i> Phone number for SMS notifications</li>
+        <li><i class="ti ti-check check-icon" style="color:var(--color-text-success)" aria-hidden="true"></i> Password (min. 8 chars, hashed)</li>
+        <li><i class="ti ti-check check-icon" style="color:var(--color-text-success)" aria-hidden="true"></i> Admin assigns approval rank on activation</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card">
+    <p class="section-label" style="margin-bottom:10px">Login security layers</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <div class="flow-box highlight">Staff ID + password</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box">System checks account status</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box warn">Suspended? Blocked instantly</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box success">Dashboard loads (scoped to dept)</div>
+    </div>
+    <hr class="divider">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+      <span class="pill-blue role-pill"><i class="ti ti-lock" aria-hidden="true"></i> Session expires after 8 hours</span>
+      <span class="pill-green role-pill"><i class="ti ti-bell" aria-hidden="true"></i> Login notifications via email</span>
+      <span class="pill-amber role-pill"><i class="ti ti-refresh" aria-hidden="true"></i> Password reset via institutional email</span>
+      <span class="pill-red role-pill"><i class="ti ti-alert-triangle" aria-hidden="true"></i> 5 failed attempts = temporary lock</span>
+    </div>
+  </div>
+</div>
+
+<!-- STAFF HIERARCHY -->
+<div class="panel" id="p-hierarchy">
+  <p class="section-label">One role, five approval levels — position determines what you can sign off</p>
+  <div class="card">
+    <div class="staff-hierarchy">
+      <div class="hierarchy-level hl-red">
+        <div><div class="hl-title">Vice Chancellor / Principal</div><div class="hl-caps">Approval level 5 — highest authority</div></div>
+        <span class="badge badge-danger">Level 5</span>
+      </div>
+      <div style="padding-left:20px">
+        <div class="hierarchy-level hl-blue">
+          <div><div class="hl-title">Deputy VC / Dean of School</div><div class="hl-caps">Approval level 4 — school-wide files</div></div>
+          <span class="badge badge-info">Level 4</span>
+        </div>
+        <div style="padding-left:20px">
+          <div class="hierarchy-level hl-green">
+            <div><div class="hl-title">Head of Department (HOD)</div><div class="hl-caps">Approval level 3 — department files</div></div>
+            <span class="badge badge-success">Level 3</span>
+          </div>
+          <div style="padding-left:20px">
+            <div class="hierarchy-level hl-amber">
+              <div><div class="hl-title">Senior Lecturer / Senior Staff</div><div class="hl-caps">Approval level 2 — peer-to-peer transfers</div></div>
+              <span class="badge badge-warn">Level 2</span>
+            </div>
+            <div style="padding-left:20px">
+              <div class="hierarchy-level hl-gray">
+                <div><div class="hl-title">Lecturer / Admin / Clerk</div><div class="hl-caps">Approval level 1 — can only send/receive</div></div>
+                <span class="badge badge-gray">Level 1</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <p class="section-label" style="margin-bottom:8px">What each level can do</p>
+      <ul class="check-list">
+        <li><span class="badge badge-gray" style="flex-shrink:0">L1</span> Send files, receive files, view own files</li>
+        <li><span class="badge badge-warn" style="flex-shrink:0">L2</span> + Approve transfers within own dept</li>
+        <li><span class="badge badge-success" style="flex-shrink:0">L3</span> + Approve cross-dept transfers, HOD sign-off</li>
+        <li><span class="badge badge-info" style="flex-shrink:0">L4</span> + Approve school-wide and sensitive files</li>
+        <li><span class="badge badge-danger" style="flex-shrink:0">L5</span> + Final approval on any file, override power</li>
+      </ul>
+    </div>
+    <div class="card">
+      <p class="section-label" style="margin-bottom:8px">Scale problem — solved this way</p>
+      <ul class="check-list">
+        <li><i class="ti ti-check check-icon" style="color:var(--color-text-success)" aria-hidden="true"></i> Every staff member is in the same "Staff" role</li>
+        <li><i class="ti ti-check check-icon" style="color:var(--color-text-success)" aria-hidden="true"></i> Position is stored on their profile (not separate logins)</li>
+        <li><i class="ti ti-check check-icon" style="color:var(--color-text-success)" aria-hidden="true"></i> Admin sets approval level once at account creation</li>
+        <li><i class="ti ti-check check-icon" style="color:var(--color-text-success)" aria-hidden="true"></i> System routes approvals automatically by level</li>
+        <li><i class="ti ti-check check-icon" style="color:var(--color-text-success)" aria-hidden="true"></i> Admin can update level anytime (promotion/transfer)</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- REGISTER A FILE -->
+<div class="panel" id="p-register">
+  <p class="section-label">How a new file enters the system</p>
+  <div class="card">
+    <p class="section-label" style="margin-bottom:10px">File registration form — what is captured</p>
+    <div class="field-row">
+      <div class="field-group"><span class="field-label">File reference no.</span><span class="field-val">Auto-generated: KU/CS/2026/00142</span></div>
+      <div class="field-group"><span class="field-label">File title</span><span class="field-val">Student Exam Retake Request — Jane Wanjiku</span></div>
+    </div>
+    <div class="field-row">
+      <div class="field-group"><span class="field-label">File category</span><span class="field-val">Academic / Student Affairs</span></div>
+      <div class="field-group"><span class="field-label">Physical / Digital</span><span class="field-val">Physical (with digital copy)</span></div>
+    </div>
+    <div class="field-row">
+      <div class="field-group"><span class="field-label">Originating department</span><span class="field-val">Computer Science</span></div>
+      <div class="field-group"><span class="field-label">Registered by</span><span class="field-val">P. Kipchoge — KU/STAFF/0047</span></div>
+    </div>
+    <div class="field-row">
+      <div class="field-group"><span class="field-label">Date registered</span><span class="field-val">25 Jun 2026, 09:14 AM</span></div>
+      <div class="field-group"><span class="field-label">Urgency level</span><span class="field-val"><span class="badge badge-warn">Medium</span></span></div>
+    </div>
+    <div class="field-row">
+      <div class="field-group" style="grid-column:1/-1"><span class="field-label">Description / notes</span><span class="field-val" style="min-height:48px;display:block">Student requesting supplementary exam following documented medical absence during CAT period. Supporting documents attached.</span></div>
+    </div>
+    <hr class="divider">
+    <p class="section-label" style="margin-bottom:8px">File categories available</p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <span class="pill-blue role-pill">Academic</span>
+      <span class="pill-green role-pill">Finance</span>
+      <span class="pill-amber role-pill">HR / Staff</span>
+      <span class="pill-red role-pill">Disciplinary</span>
+      <span class="pill-gray role-pill">Procurement</span>
+      <span class="pill-gray role-pill">Research</span>
+      <span class="pill-gray role-pill">Legal</span>
+      <span class="pill-gray role-pill">General Admin</span>
+    </div>
+  </div>
+  <div class="flow-row" style="align-items:flex-start;gap:6px">
+    <div class="flow-box highlight">Staff logs in</div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-box highlight">Clicks "New File"</div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-box">Fills form + uploads docs</div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-box success">Ref. no. auto-assigned</div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-box success">File appears in their custody</div>
+  </div>
+</div>
+
+<!-- TRANSFER FILES -->
+<div class="panel" id="p-transfer">
+  <p class="section-label">How files move between staff members</p>
+  <div class="grid-2">
+    <div class="card">
+      <p class="section-label" style="margin-bottom:10px">Transfer request form</p>
+      <div class="field-row">
+        <div class="field-group"><span class="field-label">File ref</span><span class="field-val">KU/CS/2026/00142</span></div>
+        <div class="field-group"><span class="field-label">Transfer to</span><span class="field-val">Search by name or ID</span></div>
+      </div>
+      <div class="field-row">
+        <div class="field-group"><span class="field-label">Transfer type</span>
+          <span class="field-val">
+            <select style="border:none;background:none;width:100%;font-size:13px;color:var(--color-text-primary)">
+              <option>For review &amp; return</option>
+              <option>For action &amp; forward</option>
+              <option>Permanent handover</option>
+              <option>Approval signature required</option>
+            </select>
+          </span>
+        </div>
+        <div class="field-group"><span class="field-label">Expected return</span><span class="field-val">30 Jun 2026</span></div>
+      </div>
+      <div class="field-group" style="margin-bottom:10px"><span class="field-label">Transfer note</span><span class="field-val" style="min-height:40px;display:block">Please review student's medical certificates and advise on eligibility.</span></div>
+      <div class="action-row">
+        <button class="btn btn-primary" onclick="sendPrompt('Show me what happens after a transfer is sent — the recipient notification and acceptance flow')">Send transfer ↗</button>
+        <button class="btn btn-ghost">Cancel</button>
+      </div>
+    </div>
+    <div class="card">
+      <p class="section-label" style="margin-bottom:10px">Transfer states</p>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-dot done"></div>
+          <div class="tl-title">Initiated</div>
+          <div class="tl-sub">Sender dispatches file, custody held</div>
+          <div class="tl-meta">KU/STAFF/0047 → KU/STAFF/0089</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot active"></div>
+          <div class="tl-title">In transit</div>
+          <div class="tl-sub">Recipient notified — must accept</div>
+          <div class="tl-meta">Pending acceptance</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot pending"></div>
+          <div class="tl-title">Awaiting approval</div>
+          <div class="tl-sub">If cross-dept, HOD must approve</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-title">With recipient</div>
+          <div class="tl-sub">Custody transferred, timer starts</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-title">Returned / closed</div>
+          <div class="tl-sub">File back to sender or archived</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <p class="section-label" style="margin-bottom:8px">Cross-department transfer rule</p>
+    <div class="flow-row">
+      <div class="flow-box">Staff (L1/L2) initiates</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box warn">HOD (L3) of sender dept must approve</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box warn">HOD of receiving dept notified</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box highlight">Recipient accepts</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box success">Transfer complete</div>
+    </div>
+    <div class="flow-row" style="margin-top:6px">
+      <div class="flow-box">Senior staff (L3+) initiates</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box success">Direct transfer, no extra approval needed</div>
+    </div>
+  </div>
+</div>
+
+<!-- FILE REQUESTS -->
+<div class="panel" id="p-request">
+  <p class="section-label">When a staff member needs a file they don't currently hold</p>
+  <div class="card">
+    <p class="section-label" style="margin-bottom:10px">Reasons for requesting a file — staff must select one</p>
+    <div class="reason-grid">
+      <div class="reason-card">
+        <div class="reason-title"><i class="ti ti-eye" aria-hidden="true"></i> For review only</div>
+        <div class="reason-sub">Read file, no changes. Must return within 3 days.</div>
+      </div>
+      <div class="reason-card">
+        <div class="reason-title"><i class="ti ti-signature" aria-hidden="true"></i> Signature / approval required</div>
+        <div class="reason-sub">File needs your endorsement before it moves on.</div>
+      </div>
+      <div class="reason-card">
+        <div class="reason-title"><i class="ti ti-edit" aria-hidden="true"></i> Amendment / update</div>
+        <div class="reason-sub">Specific section needs to be updated or corrected.</div>
+      </div>
+      <div class="reason-card">
+        <div class="reason-title"><i class="ti ti-briefcase" aria-hidden="true"></i> Audit / compliance check</div>
+        <div class="reason-sub">Regulatory or internal audit — longer retention allowed.</div>
+      </div>
+      <div class="reason-card">
+        <div class="reason-title"><i class="ti ti-send" aria-hidden="true"></i> Forward to another party</div>
+        <div class="reason-sub">File needed so it can be sent to another staff or dept.</div>
+      </div>
+      <div class="reason-card">
+        <div class="reason-title"><i class="ti ti-archive" aria-hidden="true"></i> Reference / research</div>
+        <div class="reason-sub">Historical reference for a current task or report.</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <p class="section-label" style="margin-bottom:10px">What happens after a request is submitted</p>
+    <div class="flow-row">
+      <div class="flow-box highlight">Staff submits request + reason</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box">Current custodian notified</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box warn">Custodian can approve or decline</div>
+    </div>
+    <div class="flow-row" style="margin-top:6px">
+      <div class="flow-box success">Approved → file dispatched</div>
+      <span class="flow-arrow" style="opacity:.3">|</span>
+      <div class="flow-box danger">Declined → reason sent back</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box">Requester can escalate to HOD</div>
+    </div>
+    <hr class="divider">
+    <ul class="check-list">
+      <li><i class="ti ti-clock check-icon" style="color:var(--color-text-warning)" aria-hidden="true"></i> Custodian has 48 hours to respond before system flags as overdue</li>
+      <li><i class="ti ti-alert-triangle check-icon" style="color:var(--color-text-danger)" aria-hidden="true"></i> Overdue requests are escalated to the custodian's HOD automatically</li>
+      <li><i class="ti ti-lock check-icon" style="color:var(--color-text-secondary)" aria-hidden="true"></i> Sensitive/confidential files require HOD approval even for review-only requests</li>
+    </ul>
+  </div>
+</div>
+
+<!-- APPROVALS -->
+<div class="panel" id="p-approval">
+  <p class="section-label">File approval chain — who signs off at each stage</p>
+  <div class="grid-2">
+    <div class="card">
+      <p class="section-label" style="margin-bottom:10px">Approval inbox (HOD view)</p>
+      <div style="border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);overflow:hidden">
+        <div style="background:var(--color-background-secondary);padding:8px 12px;display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:12px;font-weight:500">Pending approvals</span>
+          <span class="badge badge-warn">3</span>
+        </div>
+        <div style="padding:0">
+          <div style="padding:10px 12px;border-bottom:0.5px solid var(--color-border-tertiary)">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div>
+                <div style="font-size:13px;font-weight:500">KU/CS/2026/00142</div>
+                <div style="font-size:11px;color:var(--color-text-secondary);margin-top:2px">Transfer: Kipchoge → Registrar Office</div>
+              </div>
+              <span class="badge badge-warn">Cross-dept</span>
+            </div>
+            <div class="action-row" style="margin-top:8px">
+              <button class="btn btn-success" style="font-size:11px;padding:4px 10px">Approve</button>
+              <button class="btn btn-danger" style="font-size:11px;padding:4px 10px">Decline</button>
+              <button class="btn btn-ghost" style="font-size:11px;padding:4px 10px">View file</button>
+            </div>
+          </div>
+          <div style="padding:10px 12px;border-bottom:0.5px solid var(--color-border-tertiary)">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div>
+                <div style="font-size:13px;font-weight:500">KU/CS/2026/00138</div>
+                <div style="font-size:11px;color:var(--color-text-secondary);margin-top:2px">Request: Wambua → for amendment</div>
+              </div>
+              <span class="badge badge-info">Internal</span>
+            </div>
+            <div class="action-row" style="margin-top:8px">
+              <button class="btn btn-success" style="font-size:11px;padding:4px 10px">Approve</button>
+              <button class="btn btn-danger" style="font-size:11px;padding:4px 10px">Decline</button>
+              <button class="btn btn-ghost" style="font-size:11px;padding:4px 10px">View file</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <p class="section-label" style="margin-bottom:10px">Approval chain by file type</p>
+      <ul class="check-list">
+        <li><span class="badge badge-gray" style="flex-shrink:0;min-width:80px;text-align:center">Same dept</span> Custodian approves directly (L1+)</li>
+        <li><span class="badge badge-info" style="flex-shrink:0;min-width:80px;text-align:center">Cross-dept</span> HOD (L3) of sending dept signs off</li>
+        <li><span class="badge badge-warn" style="flex-shrink:0;min-width:80px;text-align:center">Sensitive</span> HOD + Dean (L3 + L4) both sign</li>
+        <li><span class="badge badge-danger" style="flex-shrink:0;min-width:80px;text-align:center">Confidential</span> Full chain to VC (L5) required</li>
+      </ul>
+      <hr class="divider">
+      <p class="section-label" style="margin-bottom:8px">When approving, the approver must</p>
+      <ul class="check-list">
+        <li><i class="ti ti-check check-icon" style="color:var(--color-text-success)" aria-hidden="true"></i> Select: Approve / Decline / Request more info</li>
+        <li><i class="ti ti-check check-icon" style="color:var(--color-text-success)" aria-hidden="true"></i> Add a mandatory note (reason for decision)</li>
+        <li><i class="ti ti-check check-icon" style="color:var(--color-text-success)" aria-hidden="true"></i> Note is permanently stamped on the file's audit trail</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- RETURN & REPORT -->
+<div class="panel" id="p-report">
+  <p class="section-label">What happens when a file is returned — the activity report</p>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div>
+        <div style="font-size:14px;font-weight:500">File activity report — KU/CS/2026/00142</div>
+        <div style="font-size:12px;color:var(--color-text-secondary)">Student Exam Retake Request — Jane Wanjiku</div>
+      </div>
+      <span class="badge badge-success">Returned &amp; closed</span>
+    </div>
+    <hr class="divider">
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot done"></div>
+        <div class="tl-title">File registered</div>
+        <div class="tl-sub">By P. Kipchoge (CS Dept) — initial custody</div>
+        <div class="tl-meta">25 Jun 2026, 09:14 AM</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot done"></div>
+        <div class="tl-title">Transferred to HOD for review</div>
+        <div class="tl-sub">Reason: Signature required. HOD Dr. Mwenda approved transfer.</div>
+        <div class="tl-meta">25 Jun 2026, 11:02 AM · Transfer type: Approval signature</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot done"></div>
+        <div class="tl-title">HOD signed and forwarded to Registrar</div>
+        <div class="tl-sub">Action note: "Medical certificates verified. Student qualifies for supplementary." Cross-dept transfer approved.</div>
+        <div class="tl-meta">26 Jun 2026, 02:30 PM · <span class="badge badge-info">Amendment: HOD endorsement added</span></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot done"></div>
+        <div class="tl-title">Registrar processed and returned</div>
+        <div class="tl-sub">Action note: "Supplementary exam scheduled for 10 Jul 2026. Student notified."</div>
+        <div class="tl-meta">27 Jun 2026, 09:45 AM · <span class="badge badge-success">Amendment: Exam date added</span></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot done"></div>
+        <div class="tl-title">File returned to originating dept and archived</div>
+        <div class="tl-sub">Custody returned to P. Kipchoge. File closed and archived.</div>
+        <div class="tl-meta">27 Jun 2026, 10:15 AM</div>
+      </div>
+    </div>
+    <hr class="divider">
+    <p class="section-label" style="margin-bottom:8px">Changes recorded on this file</p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <span class="pill-blue role-pill"><i class="ti ti-file-text" aria-hidden="true"></i> 2 action notes added</span>
+      <span class="pill-green role-pill"><i class="ti ti-users" aria-hidden="true"></i> 3 staff handled</span>
+      <span class="pill-amber role-pill"><i class="ti ti-clock" aria-hidden="true"></i> 25 hrs total transit time</span>
+      <span class="pill-gray role-pill"><i class="ti ti-building" aria-hidden="true"></i> 2 departments crossed</span>
+    </div>
+    <div class="action-row" style="margin-top:12px">
+      <button class="btn btn-primary" onclick="sendPrompt('Build the full file report PDF export with all activity logs, signatories, and amendment trail')">Export report ↗</button>
+      <button class="btn btn-ghost">Print</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function show(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.step-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('p-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+</script>

@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Staff - File Tracking System{% endblock %}
+
+{% block head %}
+<style>
+    .admin-grid {
+        display: grid;
+        grid-template-columns: 450px 1fr;
+        gap: 24px;
+        margin-top: 20px;
+    }
+    .admin-tables-column {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+    .btn-sm {
+        padding: 4px 8px !important;
+        font-size: 10.5px !important;
+        letter-spacing: 0.2px !important;
+    }
+    @media (max-width: 1024px) {
+        .admin-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="panel" style="max-width: 1600px; margin: 30px auto;">
+    <div class="panel-header" style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+        <div>
+            <h2>Admin Staff Management</h2>
+            <p style="color: var(--ku-text-muted);">Create and review staff accounts for lecturers, heads of department, deans, VCs, and other staff positions.</p>
+        </div>
+        <a href="{{ url_for('dashboard.view_dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+
+    <div class="panel-body admin-grid">
+        <div class="glass-card" style="padding: 24px; border-radius: 16px; height: fit-content;">
+            <h3>Create Staff Account</h3>
+            <form action="{{ url_for('auth.manage_users') }}" method="POST" autocomplete="off">
+                <div class="form-group">
+                    <label for="username">Full Name</label>
+                    <input type="text" name="username" id="username" class="form-control" placeholder="e.g., Jane Doe" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" name="email" id="email" class="form-control" placeholder="e.g., jane.doe@uni.edu" required>
+                </div>
+                <div class="form-group" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div>
+                        <label for="password">Password</label>
+                        <input type="password" name="password" id="password" class="form-control" placeholder="Min. 6 characters" required>
+                    </div>
+                    <div>
+                        <label for="confirm_password">Confirm Password</label>
+                        <input type="password" name="confirm_password" id="confirm_password" class="form-control" placeholder="Re-enter password" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="staff_id">Staff ID</label>
+                    <input type="text" name="staff_id" id="staff_id" class="form-control" placeholder="e.g., EMP-12345">
+                </div>
+                <div class="form-group">
+                    <label for="phone_number">Phone Number</label>
+                    <input type="tel" name="phone_number" id="phone_number" class="form-control" placeholder="e.g., +254712345678">
+                </div>
+                <div class="form-group">
+                    <label for="position">Staff Position</label>
+                    <select name="position" id="position" class="form-control" required>
+                        <option value="" disabled selected>-- Select Position --</option>
+                        <option value="Lecturer">Lecturer</option>
+                        <option value="HOD">Head of Department (HOD)</option>
+                        <option value="Dean">Dean</option>
+                        <option value="VC">VC</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="school_select">Academic School / Division</label>
+                    <select id="school_select" class="form-control" required>
+                        <option value="" disabled selected>-- Select School/Faculty --</option>
+                        {% for school in departments_by_school.keys() %}
+                            <option value="{{ school }}">{{ school }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="department">Department / Operational Unit</label>
+                    <select name="department" id="department" class="form-control" required>
+                        <option value="" disabled selected>-- Choose Department --</option>
+                        {% for school, depts in departments_by_school.items() %}
+                            {% for dept in depts %}
+                                <option value="{{ dept }}" data-school="{{ school }}">{{ dept }}</option>
+                            {% endfor %}
+                        {% endfor %}
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;">Create Staff Account</button>
+            </form>
+        </div>
+
+        <div class="admin-tables-column">
+            <div class="glass-card" style="padding: 24px; border-radius: 16px;">
+                <h3>Staff & Admin Accounts</h3>
+            <div class="table-responsive" style="max-height: 260px; overflow-y: auto; overflow-x: auto; margin-top: 14px;">
+                <table class="custom-table" style="min-width: 100%;">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Department</th>
+                            <th>Status</th>
+                            <th style="text-align: right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in staff_accounts %}
+                        <tr>
+                            <td>{{ user['username'] }}</td>
+                            <td>{{ user['email'] }}</td>
+                            <td>{{ user['role'] }}</td>
+                            <td>{{ user['department'] }}</td>
+                            <td>{{ user.get('status', 'Active') }}</td>
+                            <td style="text-align: right; white-space: nowrap;">
+                                <div style="display: inline-flex; justify-content: flex-end; gap: 6px; align-items: center; width: 100%;">
+                                    <form action="{{ url_for('auth.update_user_status', user_id=user['_id']) }}" method="POST" style="margin: 0; display: inline;">
+                                        <input type="hidden" name="status_action" value="Suspend">
+                                        <button class="btn btn-sm btn-warning">Suspend</button>
+                                    </form>
+                                    <form action="{{ url_for('auth.update_user_status', user_id=user['_id']) }}" method="POST" style="margin: 0; display: inline;">
+                                        <input type="hidden" name="status_action" value="Delete">
+                                        <button class="btn btn-sm btn-danger">Delete</button>
+                                    </form>
+                                    <a href="{{ url_for('auth.view_user_activity', username=user['username']) }}" class="btn btn-sm btn-secondary">Activity</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% if staff_accounts|length == 0 %}
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: var(--ku-text-muted);">No staff or admin accounts found.</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="glass-card" style="padding: 24px; border-radius: 16px;">
+            <h3>Student Accounts</h3>
+             <div class="table-responsive" style="max-height: 260px; overflow-y: auto; overflow-x: auto; margin-top: 14px;">
+                <table class="custom-table" style="min-width: 100%;">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Department</th>
+                            <th>Status</th>
+                            <th style="text-align: right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in student_accounts %}
+                        <tr>
+                            <td>{{ user['username'] }}</td>
+                            <td>{{ user['email'] }}</td>
+                            <td>{{ user['department'] }}</td>
+                            <td>{{ user.get('status', 'Active') }}</td>
+                            <td style="text-align: right; white-space: nowrap;">
+                                <div style="display: inline-flex; justify-content: flex-end; gap: 6px; align-items: center; width: 100%;">
+                                    <form action="{{ url_for('auth.update_user_status', user_id=user['_id']) }}" method="POST" style="margin: 0; display: inline;">
+                                        <input type="hidden" name="status_action" value="Suspend">
+                                        <button class="btn btn-sm btn-warning">Suspend</button>
+                                    </form>
+                                    <form action="{{ url_for('auth.update_user_status', user_id=user['_id']) }}" method="POST" style="margin: 0; display: inline;">
+                                        <input type="hidden" name="status_action" value="Delete">
+                                        <button class="btn btn-sm btn-danger">Delete</button>
+                                    </form>
+                                    <a href="{{ url_for('auth.view_user_activity', username=user['username']) }}" class="btn btn-sm btn-secondary">Activity</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% if student_accounts|length == 0 %}
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: var(--ku-text-muted);">No student accounts found.</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}

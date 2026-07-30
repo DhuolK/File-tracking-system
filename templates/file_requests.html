@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+
+{% block title %}File Requests - File Tracking System{% endblock %}
+
+{% block content %}
+
+<!-- PAGE HEADER -->
+<div class="hero-banner">
+    <div class="hero-text">
+        <h2>
+            {% if session['user_role'] == 'Admin' %}
+                Institutional File Request Management
+            {% else %}
+                File Requests — {{ session['user_department'] }}
+            {% endif %}
+        </h2>
+        <p>Manage requests to access files held by other departments. Track your outgoing requests and respond to incoming ones.</p>
+    </div>
+    <div class="hero-actions">
+        <a href="{{ url_for('file.search_files') }}" class="btn btn-primary" style="background: var(--ku-green);">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right: 2px;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            Find a File to Request
+        </a>
+        <a href="{{ url_for('dashboard.view_dashboard') }}" class="btn btn-outline-white">
+            Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<!-- STATS ROW -->
+<div class="stats-strip">
+    <div class="stat-card">
+        <div class="stat-icon crimson">
+            <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+        </div>
+        <div>
+            <div class="stat-label">Incoming Requests</div>
+            <div class="stat-value" style="color: var(--ku-crimson);">{{ incoming_requests|length }}</div>
+            <div class="stat-sub">Awaiting Your Response</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon gold">
+            <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+        </div>
+        <div>
+            <div class="stat-label">My Outgoing</div>
+            <div class="stat-value" style="color: var(--ku-gold);">{{ outgoing_requests|length }}</div>
+            <div class="stat-sub">Requests I Sent</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon green">
+            <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+        </div>
+        <div>
+            <div class="stat-label">Resolved</div>
+            <div class="stat-value" style="color: var(--ku-green);">{{ resolved_requests|length }}</div>
+            <div class="stat-sub">Recent History</div>
+        </div>
+    </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div style="display: flex; flex-direction: column; gap: 20px; margin-top: 10px;">
+
+    <!-- INCOMING REQUESTS -->
+    <div class="panel">
+        <div class="panel-header">
+            <div class="panel-title">
+                <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                <span>Incoming File Requests (Action Required)</span>
+            </div>
+            <span class="badge badge-pending">{{ incoming_requests|length }} Pending</span>
+        </div>
+        <div class="table-responsive">
+            {% if incoming_requests %}
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>File Reference</th>
+                        <th>Requester</th>
+                        <th>Department</th>
+                        <th>Reason</th>
+                        <th>Request Date</th>
+                        <th style="text-align: right;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in incoming_requests %}
+                    <tr>
+                        <td style="font-weight: 700; color: var(--ku-crimson);">{{ req['file_id'] }}</td>
+                        <td style="font-weight: 500;">{{ req['requester_username'] }}</td>
+                        <td><span class="dept-tag">{{ req['requester_department'] }}</span></td>
+                        <td style="font-style: italic; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                            {{ req['reason'] }}
+                        </td>
+                        <td style="color: var(--ku-text-muted);">{{ req['created_at'].strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td style="text-align: right;">
+                            <form action="{{ url_for('file.respond_request', request_id=req['request_id']) }}" method="POST" style="display: flex; gap: 4px; justify-content: flex-end; align-items: center;">
+                                <input type="text" name="response_notes" placeholder="Note (optional)" style="font-size:11px; padding:4px 6px; width:120px; border: 1px solid var(--ku-border); border-radius: 4px;">
+                                <button type="submit" name="action" value="approve" class="btn btn-primary" style="padding: 4px 10px; font-size: 11px;">Approve</button>
+                                <button type="submit" name="action" value="decline" class="btn btn-danger" style="padding: 4px 10px; font-size: 11px;">Decline</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div style="text-align: center; padding: 40px 20px; color: var(--ku-text-muted);">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--ku-green)" stroke-width="1.5" style="margin-bottom: 10px;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                <p>No incoming file requests at the moment.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if session['user_role'] != 'Admin' %}
+    <!-- MY OUTGOING REQUESTS -->
+    <div class="panel">
+        <div class="panel-header">
+            <div class="panel-title">
+                <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                <span>My Outgoing Requests</span>
+            </div>
+        </div>
+        <div class="table-responsive">
+            {% if outgoing_requests %}
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>File ID</th>
+                        <th>Custodian Dept</th>
+                        <th>Reason</th>
+                        <th>Submitted</th>
+                        <th>Status</th>
+                        <th>Response</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in outgoing_requests %}
+                    <tr>
+                        <td style="font-weight: 700; color: var(--ku-gold);">{{ req['file_id'] }}</td>
+                        <td><span class="dept-tag">{{ req['custodian_department'] }}</span></td>
+                        <td style="font-style: italic; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                            {{ req['reason'] }}
+                        </td>
+                        <td style="color: var(--ku-text-muted);">{{ req['created_at'].strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>
+                            {% if req['status'] == 'Pending' %}
+                                <span class="badge badge-transit">Pending</span>
+                            {% elif req['status'] == 'Approved' %}
+                                <span class="badge badge-approved">Approved</span>
+                            {% elif req['status'] == 'Declined' %}
+                                <span class="badge badge-rejected">Declined</span>
+                            {% endif %}
+                        </td>
+                        <td style="font-size: 12px; color: var(--ku-text-muted); max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                            {{ req.get('response_notes', '—') or '—' }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div style="text-align: center; padding: 40px 20px; color: var(--ku-text-muted);">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--ku-gold)" stroke-width="1.5" style="margin-bottom: 15px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                <p style="margin-bottom: 15px;">You haven't submitted any file requests yet.</p>
+                <a href="{{ url_for('file.search_files') }}" class="btn btn-primary" style="background: var(--ku-crimson);">
+                    Search for a File to Request
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- RESOLVED REQUESTS (HISTORY) -->
+    <div class="panel">
+        <div class="panel-header">
+            <div class="panel-title">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                <span>Resolved Requests (Recent History)</span>
+            </div>
+        </div>
+        <div class="table-responsive">
+            {% if resolved_requests %}
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>File ID</th>
+                        <th>Requester</th>
+                        <th>Department</th>
+                        <th>Reason</th>
+                        <th>Date</th>
+                        <th>Result</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in resolved_requests %}
+                    <tr>
+                        <td style="font-weight: 700; color: var(--ku-crimson);">{{ req['file_id'] }}</td>
+                        <td style="font-weight: 500;">{{ req['requester_username'] }}</td>
+                        <td><span class="dept-tag">{{ req['requester_department'] }}</span></td>
+                        <td style="font-style: italic; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ req['reason'] }}</td>
+                        <td style="color: var(--ku-text-muted);">{{ req['created_at'].strftime('%Y-%m-%d') }}</td>
+                        <td>
+                            {% if req['status'] == 'Approved' %}
+                                <span class="badge badge-approved">Approved</span>
+                            {% else %}
+                                <span class="badge badge-rejected">Declined</span>
+                            {% endif %}
+                        </td>
+                        <td style="font-size: 12px; color: var(--ku-text-muted); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                            {{ req.get('response_notes', '—') or '—' }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div style="text-align: center; padding: 30px; color: var(--ku-text-muted);">
+                <p>No resolved request history.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

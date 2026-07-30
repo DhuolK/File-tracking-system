@@ -1,0 +1,523 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - File Tracking System{% endblock %}
+
+{% block content %}
+
+<!-- KABARAK HERO BANNER -->
+<div class="hero-banner">
+    <div class="hero-text">
+        <h2>
+            {% if session['user_role'] == 'Admin' %}
+                Institutional Custody Overview — System Administration
+            {% elif session['user_role'] == 'Staff' %}
+                Document Custody & Tracking — {{ session['user_department'] }}
+            {% else %}
+                My Files — Document Tracking Portal
+            {% endif %}
+        </h2>
+        <p>
+            {% if session['user_role'] == 'User' %}
+                Submit, register, and track your files through the university system.
+            {% else %}
+                Providing accountable, transparent, and efficient file flow across university divisions.
+            {% endif %}
+        </p>
+    </div>
+    <div class="hero-actions">
+        <a href="{{ url_for('file.register_file') }}" class="btn btn-primary" style="background: var(--ku-green);">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" style="margin-right: 2px;"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            Register File
+        </a>
+        <a href="{{ url_for('file.search_files') }}" class="btn btn-outline-white">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right: 2px;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            Track Archives
+        </a>
+        {% if session['user_role'] == 'Admin' %}
+        <a href="{{ url_for('auth.manage_users') }}" class="btn btn-outline-white">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right: 2px;"><path d="M12 2a7 7 0 0 1 7 7v3a7 7 0 0 1-14 0V9a7 7 0 0 1 7-7z"></path><path d="M5 22h14"></path></svg>
+            Manage Staff
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- KABARAK STATS STRIP -->
+<div class="stats-strip">
+    <div class="stat-card">
+        <div class="stat-icon crimson">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+        </div>
+        <div>
+            <div class="stat-label">
+                {% if session['user_role'] == 'User' %}My Files{% else %}Total Registered{% endif %}
+            </div>
+            <div class="stat-value">{{ stats['total'] }}</div>
+            <div class="stat-sub">
+                {% if session['user_role'] == 'User' %}Submitted by You{% else %}Files in System{% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon green">
+            <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+        </div>
+        <div>
+            <div class="stat-label">Active Custody</div>
+            <div class="stat-value" style="color: var(--ku-green);">{{ stats['active'] }}</div>
+            <div class="stat-sub">
+                {% if session['user_role'] == 'User' %}Currently Active{% else %}Held in Units{% endif %}
+            </div>
+        </div>
+    </div>
+
+    {% if session['user_role'] != 'User' %}
+    <div class="stat-card">
+        <div class="stat-icon blue">
+            <svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+        </div>
+        <div>
+            <div class="stat-label">In Transit</div>
+            <div class="stat-value" style="color: #1565C0;">{{ stats['in_transit'] }}</div>
+            <div class="stat-sub">Inter-departmental</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon gold">
+            <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+        </div>
+        <div>
+            <div class="stat-label">Action Queue</div>
+            <div class="stat-value" style="color: var(--ku-gold);">{{ stats['incoming_pending'] }}</div>
+            <div class="stat-sub">Awaiting Receipt</div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- TWO COLUMN DYNAMIC LAYOUT -->
+<div class="content-grid">
+    
+    <!-- LEFT COLUMN: MAIN ACTION QUEUES AND LISTS -->
+    <div class="main-column">
+        
+        {# ═══════════════════════════════════════════════════════════ #}
+        {# STAFF & ADMIN ONLY: HOD Approvals, Transfers, Requests    #}
+        {# ═══════════════════════════════════════════════════════════ #}
+        {% if session['user_role'] in ['Admin', 'Staff'] %}
+
+        {% if pending_hod_approvals %}
+        <!-- PANEL: PENDING HOD APPROVALS -->
+        <div id="hod-approvals" class="panel" style="border: 2px solid var(--ku-gold);">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                    <span>HOD Approvals Inbox (Cross-Department)</span>
+                </div>
+                <span class="badge" style="background: var(--ku-gold); color: #000;">{{ pending_hod_approvals|length }} Requires Sign-off</span>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>File Reference</th>
+                            <th>Sender</th>
+                            <th>Destination Unit</th>
+                            <th>Destination User</th>
+                            <th>Transfer Type</th>
+                            <th>Remarks</th>
+                            <th style="text-align: right;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for transfer in pending_hod_approvals %}
+                        <tr>
+                            <td style="font-weight: 700; color: var(--ku-crimson);">{{ transfer['file_id'] }}</td>
+                            <td>{{ transfer['transferred_by'] }}</td>
+                            <td><span class="dept-tag">{{ transfer['receiver_department'] }}</span></td>
+                            <td style="font-weight: 500;">
+                                {% if transfer['receiver_username'] %}
+                                    {{ transfer['receiver_username'] }}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </td>
+                            <td style="color: var(--ku-text-muted);">{{ transfer['transfer_type'] }}</td>
+                            <td style="font-style: italic; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                {{ transfer['remarks'] or 'N/A' }}
+                            </td>
+                            <td style="text-align: right;">
+                                <form action="{{ url_for('file.approve_hod_transfer', transfer_id=transfer['transfer_id']) }}" method="POST" style="display: inline-block;">
+                                    <input type="hidden" name="action" value="approve">
+                                    <input type="text" name="hod_remarks" placeholder="Optional remark..." style="font-size:11px; padding:2px; margin-right:4px;">
+                                    <button type="submit" class="btn btn-primary" style="padding: 4px 10px; font-size: 11px;">Approve</button>
+                                </form>
+                                <form action="{{ url_for('file.approve_hod_transfer', transfer_id=transfer['transfer_id']) }}" method="POST" style="display: inline-block; margin-left: 4px;">
+                                    <input type="hidden" name="action" value="decline">
+                                    <input type="hidden" name="hod_remarks" value="Declined by HOD">
+                                    <button type="submit" class="btn btn-danger" style="padding: 4px 10px; font-size: 11px;">Decline</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- PANEL: INCOMING TRANSFERS (PENDING ACTIONS) -->
+        <div id="transfers" class="panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                    <span>Incoming Custody dispatches (Action Required)</span>
+                </div>
+                <span class="badge badge-pending">{{ incoming_pending|length }} Pending</span>
+            </div>
+            
+            <div class="table-responsive">
+                {% if incoming_pending %}
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>File Reference</th>
+                            <th>Sender Unit</th>
+                            <th>Dispatched By</th>
+                            <th>Sent Date</th>
+                            <th>Remarks</th>
+                            <th style="text-align: right;">Audited Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for transfer in incoming_pending %}
+                        <tr>
+                            <td>
+                                <div style="font-weight: 700; color: var(--ku-crimson);">{{ transfer['file_id'] }}</div>
+                            </td>
+                            <td><span class="dept-tag">{{ transfer['sender_department'] }}</span></td>
+                            <td style="font-weight: 500;">{{ transfer['transferred_by'] }}</td>
+                            <td style="color: var(--ku-text-muted);">{{ transfer['transfer_date'].strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td style="font-style: italic; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                {{ transfer['remarks'] or 'N/A' }}
+                            </td>
+                            <td style="text-align: right;">
+                                <div class="action-btns" style="justify-content: flex-end;">
+                                    <a href="{{ url_for('file.process_transfer', transfer_id=transfer['transfer_id'], action='accept') }}" 
+                                       class="btn btn-primary" 
+                                       style="padding: 4px 10px; font-size: 11px; text-transform: uppercase;" 
+                                       data-confirm="Do you accept the official custody of File {{ transfer['file_id'] }}?">
+                                       Accept
+                                    </a>
+                                    <a href="{{ url_for('file.process_transfer', transfer_id=transfer['transfer_id'], action='reject') }}" 
+                                       class="btn btn-danger" 
+                                       style="padding: 4px 10px; font-size: 11px; text-transform: uppercase;" 
+                                       data-confirm="Are you sure you want to REJECT custody of File {{ transfer['file_id'] }}?">
+                                       Reject
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div style="text-align: center; padding: 40px 20px; color: var(--ku-text-muted);">
+                    <p>Excellent! There are no pending incoming transfers awaiting action in your department.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- PANEL: FILE REQUESTS INBOX (Staff only) -->
+        {% if session['user_role'] == 'Staff' %}
+        <div id="file-requests" class="panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                    <span>File Requests Inbox</span>
+                </div>
+            </div>
+            
+            <div class="table-responsive">
+                {% if incoming_requests %}
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>File Reference</th>
+                            <th>Requester</th>
+                            <th>Reason</th>
+                            <th>Request Date</th>
+                            <th style="text-align: right;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in incoming_requests %}
+                        <tr>
+                            <td style="font-weight: 700; color: var(--ku-gold);">{{ req['file_id'] }}</td>
+                            <td>{{ req['requester_username'] }} (<span class="dept-tag">{{ req['requester_department'] }}</span>)</td>
+                            <td style="font-style: italic; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                {{ req['reason'] }}
+                            </td>
+                            <td style="color: var(--ku-text-muted);">{{ req['created_at'].strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td style="text-align: right;">
+                                <form action="{{ url_for('file.respond_request', request_id=req['request_id']) }}" method="POST" style="display: flex; gap: 4px; justify-content: flex-end;">
+                                    <input type="text" name="response_notes" placeholder="Note (optional)" style="font-size:11px; padding:2px; width:100px;">
+                                    <button type="submit" name="action" value="approve" class="btn btn-primary" style="padding: 4px 10px; font-size: 11px;">Approve</button>
+                                    <button type="submit" name="action" value="decline" class="btn btn-danger" style="padding: 4px 10px; font-size: 11px;">Decline</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div style="text-align: center; padding: 30px; color: var(--ku-text-muted);">
+                    <p>No pending requests from other departments.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- PANEL: OUTGOING DISPATCHES (Staff only) -->
+        {% if session['user_role'] == 'Staff' %}
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                    <span>Outgoing transfers (Awaiting Recipient Custody)</span>
+                </div>
+            </div>
+            
+            <div class="table-responsive">
+                {% if outgoing_pending %}
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>File ID</th>
+                            <th>Destination Unit</th>
+                            <th>Destination User</th>
+                            <th>Sender ID</th>
+                            <th>Sent Date</th>
+                            <th>Remarks</th>
+                            <th>Custody Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for transfer in outgoing_pending %}
+                        <tr>
+                            <td style="font-weight: 700; color: var(--ku-gold);">{{ transfer['file_id'] }}</td>
+                            <td><span class="dept-tag" style="border-color: var(--ku-gold);">{{ transfer['receiver_department'] }}</span></td>
+                            <td style="font-weight: 500;">
+                                {% if transfer['receiver_username'] %}
+                                    {{ transfer['receiver_username'] }}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </td>
+                            <td style="font-weight: 500;">{{ transfer['transferred_by'] }}</td>
+                            <td style="color: var(--ku-text-muted);">{{ transfer['transfer_date'].strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td style="font-style: italic; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                {{ transfer['remarks'] or 'N/A' }}
+                            </td>
+                            <td>
+                                <span class="badge badge-transit">In Transit</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div style="text-align: center; padding: 30px; color: var(--ku-text-muted);">
+                    <p>No active outgoing dispatches are currently in transit from your department.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% endif %}
+        {# ═══════ END OF STAFF/ADMIN-ONLY SECTIONS ═══════ #}
+
+        <!-- PANEL: CURRENT FILES UNDER CUSTODY / MY FILES (All roles) -->
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                    <span>
+                        {% if session['user_role'] == 'Admin' %}
+                            Recently Registered Institutional Archives
+                        {% elif session['user_role'] == 'Staff' %}
+                            Active Files currently in Custody
+                        {% else %}
+                            My Registered Files
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+            
+            <div class="table-responsive">
+                {% if recent_custody_files %}
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>File Reference</th>
+                            <th>File Number</th>
+                            <th>File Title</th>
+                            <th>Current Custodian Unit</th>
+                            <th>Registered Date</th>
+                            <th>Status</th>
+                            <th style="text-align: right;">
+                                {% if session['user_role'] == 'User' %}View{% else %}Custody Action{% endif %}
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for file in recent_custody_files %}
+                        <tr>
+                            <td style="font-weight: 700; color: var(--ku-crimson);">{{ file['file_id'] }}</td>
+                            <td style="font-weight: 600;">{{ file['file_number'] }}</td>
+                            <td style="font-weight: 500;">{{ file['title'] }}</td>
+                            <td><span class="dept-tag">{{ file['current_location'] }}</span></td>
+                            <td style="color: var(--ku-text-muted);">{{ file['created_at'].strftime('%Y-%m-%d') }}</td>
+                            <td>
+                                <span class="badge {% if file['status'] == 'Active' %}badge-active{% else %}badge-transit{% endif %}">
+                                    {{ file['status'] }}
+                                </span>
+                            </td>
+                            <td style="text-align: right;">
+                                <div class="action-btns" style="justify-content: flex-end;">
+                                    <a href="{{ url_for('file.track_file', file_id=file['file_id']) }}" class="act-btn" title="Track File Audit Timeline">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                                        Track
+                                    </a>
+                                    
+                                    {% if session['user_role'] != 'User' and session['user_role'] != 'Admin' and file['current_location'] == session['user_department'] and file['status'] == 'Active' %}
+                                    <a href="{{ url_for('file.transfer_file', file_id=file['file_id']) }}" class="act-btn" title="Initiate Custody Transfer">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                                        Dispatch
+                                    </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div style="text-align: center; padding: 40px 20px; color: var(--ku-text-muted);">
+                    {% if session['user_role'] == 'User' %}
+                        <p>You have not registered any files yet. Click "Register File" to submit a new file.</p>
+                    {% else %}
+                        <p>No active files currently in custody.</p>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+
+    <!-- RIGHT COLUMN: SIDEBAR ANALYSIS PANELS -->
+    <div class="sidebar">
+
+
+        
+        <!-- SIDEBAR PANEL: RECENT ACTIVITIES -->
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                    <span>
+                        {% if session['user_role'] == 'User' %}
+                            My Recent Activity
+                        {% else %}
+                            Recent Custody Events
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+            
+            <div class="activity-list">
+                {% if recent_activities %}
+                    {% for act in recent_activities %}
+                    <div class="activity-item">
+                        <!-- Dot colors dynamically based on status -->
+                        <div class="act-dot {% if act['status'] == 'Registered' %}crimson{% elif act['status'] == 'Accepted' %}green{% elif act['status'] == 'Pending Acceptance' %}blue{% else %}gold{% endif %}"></div>
+                        <div>
+                            <div class="act-name">{{ act['file_id'] }} ({{ act['status'] }})</div>
+                            <div class="act-desc">
+                                {% if act['status'] == 'Registered' %}
+                                    File registered by {{ act['transferred_by'] }}.
+                                {% elif act['status'] == 'Accepted' %}
+                                    Custody accepted by {{ act['receiver_department'] }}.
+                                {% elif act['status'] == 'Pending Acceptance' %}
+                                    Dispatched to {{ act['receiver_department'] }} by {{ act['transferred_by'] }}.
+                                {% elif act['status'] == 'Rejected' %}
+                                    Custody transfer rejected. Reverted custody.
+                                {% endif %}
+                            </div>
+                            <div class="act-time">{{ act['transfer_date'].strftime('%b %d, %Y - %H:%M') }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div style="text-align: center; padding: 25px 0; color: var(--ku-text-muted); font-size: 12px;">
+                        No recent operations recorded.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if session['user_role'] in ['Admin', 'Staff'] %}
+        <!-- SIDEBAR PANEL: DENSITY BY DEPARTMENT (Admin/Staff only) -->
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                    <span>Custody Density Chart</span>
+                </div>
+            </div>
+            
+            <div class="dept-list">
+                {% if dept_densities %}
+                    {% set max_count = dept_densities[0]['count'] %}
+                    {% for density in dept_densities %}
+                        <!-- Calculate percentage relative to maximum count -->
+                        {% set percent = (density['count'] / max_count * 100)|int %}
+                        <div class="dept-item">
+                            <span style="font-weight: 500; font-size: 11px; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ density['_id'] }}">
+                                {{ density['_id'] }}
+                            </span>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <div class="dept-bar-wrap">
+                                    <!-- Dynamic color based on loop cycle -->
+                                    <div class="dept-bar" style="width: {{ percent }}%; 
+                                        {% if loop.index == 2 %}background: var(--ku-gold);
+                                        {% elif loop.index == 3 %}background: var(--ku-green);
+                                        {% elif loop.index == 4 %}background: #1565C0;
+                                        {% elif loop.index == 5 %}background: #795548;
+                                        {% endif %}"></div>
+                                </div>
+                                <span style="font-size: 11px; color: var(--ku-crimson); font-weight: 700;">{{ density['count'] }}</span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div style="text-align: center; padding: 25px 0; color: var(--ku-text-muted); font-size: 12px;">
+                        No departmental distribution data.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

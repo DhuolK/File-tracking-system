@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+
+{% block title %}Track File Custody - Institutional Portal{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto; width: 100%; display: flex; flex-direction: column; gap: 20px;">
+    
+    <!-- File Overview Info Card Panel -->
+    <div class="panel" style="padding: 24px 30px;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid var(--ku-border); padding-bottom: 15px; margin-bottom: 20px;">
+            <div>
+                <span class="badge {% if file['status'] == 'Active' %}badge-active{% else %}badge-transit{% endif %}" style="margin-bottom: 8px;">
+                    {{ file['status'] }}
+                </span>
+                <h2 style="font-family: 'Merriweather', serif; font-size: 18px; color: var(--ku-crimson); margin-top: 5px;">{{ file['title'] }}</h2>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                {% if session['user_department'] != file['current_location'] and file['status'] == 'Active' %}
+                <button type="button" class="btn btn-primary" onclick="document.getElementById('requestModal').style.display='block'" style="padding: 6px 12px; font-size: 11px;">
+                    Request File
+                </button>
+                {% endif %}
+                <button type="button" class="btn btn-outline-white" style="border: 1px solid var(--ku-border); color: var(--ku-text); padding: 6px 12px; font-size: 11px;" onclick="window.print()">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px;"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+                    Print Report
+                </button>
+                <a href="{{ url_for('file.search_files') }}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 11px;">
+                    Back to Search
+                </a>
+            </div>
+        </div>
+
+        <!-- Request Modal -->
+        <div id="requestModal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.4);">
+            <div style="background-color: #fff; margin: 15% auto; padding: 20px; border-radius: 8px; max-width: 500px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                <h3 style="margin-top: 0; color: var(--ku-crimson); font-family: 'Merriweather', serif;">Request File from Custodian</h3>
+                <form action="{{ url_for('file.request_file', file_id=file['file_id']) }}" method="POST">
+                    <div class="form-group">
+                        <label>Reason for Requesting (Include expected duration)</label>
+                        <textarea name="reason" class="form-control" rows="3" required></textarea>
+                    </div>
+                    <div style="text-align: right; margin-top: 15px;">
+                        <button type="button" class="btn btn-secondary" onclick="document.getElementById('requestModal').style.display='none'">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Submit Request</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px;">
+            <div>
+                <span style="font-size: 11px; text-transform: uppercase; color: var(--ku-text-muted); font-weight: 700; display: block; margin-bottom: 2px;">System ID</span>
+                <span style="font-weight: 700; color: var(--ku-crimson); font-size: 14px; font-family: 'Merriweather', serif;">{{ file['file_id'] }}</span>
+            </div>
+
+            <div>
+                <span style="font-size: 11px; text-transform: uppercase; color: var(--ku-text-muted); font-weight: 700; display: block; margin-bottom: 2px;">Reference Code</span>
+                <span style="font-weight: 700; color: var(--ku-text); font-size: 14px; font-family: 'Merriweather', serif;">{{ file['file_number'] }}</span>
+            </div>
+
+            <div>
+                <span style="font-size: 11px; text-transform: uppercase; color: var(--ku-text-muted); font-weight: 700; display: block; margin-bottom: 2px;">Current Custodian</span>
+                <span class="dept-tag" style="display: inline-block; margin-top: 2px;">{{ file['current_location'] }}</span>
+            </div>
+
+            <div>
+                <span style="font-size: 11px; text-transform: uppercase; color: var(--ku-text-muted); font-weight: 700; display: block; margin-bottom: 2px;">Registrant</span>
+                <span style="font-weight: 600; color: var(--ku-text); display: block; margin-top: 2px; font-size: 13px;">{{ file['created_by'] }}</span>
+            </div>
+
+            {% if file.get('student_admission_number') %}
+            <div>
+                <span style="font-size: 11px; text-transform: uppercase; color: var(--ku-text-muted); font-weight: 700; display: block; margin-bottom: 2px;">Admission Number</span>
+                <span style="font-weight: 700; color: var(--ku-text); font-size: 14px; font-family: 'Merriweather', serif;">{{ file['student_admission_number'] }}</span>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Chronological Custody Timeline Panel -->
+    <div class="panel">
+        <div class="panel-header">
+            <div class="panel-title">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                <span>Custody Audit Trail logs</span>
+            </div>
+        </div>
+
+        <div style="padding: 30px;">
+            <div class="timeline">
+                {% for log in history %}
+                <div class="timeline-item {% if log['status'] in ['Accepted', 'Registered'] %}completed{% elif log['status'] == 'Rejected' %}rejected{% endif %}">
+                    
+                    <div class="timeline-marker">
+                        {% if log['status'] == 'Registered' %}
+                            📝
+                        {% elif log['status'] == 'Accepted' %}
+                            ✅
+                        {% elif log['status'] == 'Rejected' %}
+                            ❌
+                        {% else %}
+                            🚚
+                        {% endif %}
+                    </div>
+
+                    <div class="timeline-content">
+                        <div class="timeline-meta">
+                            <span class="badge 
+                                {% if log['status'] == 'Registered' %}badge-active{% endif %}
+                                {% if log['status'] == 'Accepted' %}badge-approved{% endif %}
+                                {% if log['status'] == 'Pending Acceptance' %}badge-transit{% endif %}
+                                {% if log['status'] == 'Rejected' %}badge-rejected{% endif %}">
+                                {{ log['status'] }}
+                            </span>
+                            <span style="color: var(--ku-text-muted); font-size: 11px; font-weight: 600;">
+                                {{ log['transfer_date'].strftime('%b %d, %Y - %I:%M %p') }}
+                            </span>
+                        </div>
+
+                        <div class="timeline-title">
+                            {% if log['status'] == 'Registered' %}
+                                Physical File folder Registered
+                            {% elif log['status'] == 'Accepted' %}
+                                Custody Transfer Accepted by {{ log['receiver_department'] }}
+                            {% elif log['status'] == 'Pending Acceptance' %}
+                                Dispatched to {{ log['receiver_department'] }}
+                            {% elif log['status'] == 'Rejected' %}
+                                Custody Dispatch REJECTED by {{ log['receiver_department'] }}
+                            {% endif %}
+                        </div>
+
+                        <div style="font-size: 12px; margin-top: 10px; display: flex; flex-direction: column; gap: 6px;">
+                            {% if log['status'] != 'Registered' %}
+                            <div>
+                                <span style="color: var(--ku-text-muted); font-weight: 600;">Dispatched From:</span>
+                                <span class="dept-tag" style="padding: 1px 6px;">{{ log['sender_department'] }}</span>
+                            </div>
+                            <div>
+                                <span style="color: var(--ku-text-muted); font-weight: 600;">Destination Unit:</span>
+                                <span class="dept-tag" style="border-color: var(--ku-green); padding: 1px 6px;">{{ log['receiver_department'] }}</span>
+                            </div>
+                            {% if log.get('transfer_type') %}
+                            <div>
+                                <span style="color: var(--ku-text-muted); font-weight: 600;">Transfer Type:</span>
+                                <span style="font-weight: 600; color: var(--ku-crimson);">{{ log['transfer_type'] }}</span>
+                            </div>
+                            {% endif %}
+                            {% if log.get('expected_return_date') %}
+                            <div>
+                                <span style="color: var(--ku-text-muted); font-weight: 600;">Expected Return Date:</span>
+                                <span style="font-weight: 600;">{{ log['expected_return_date'] }}</span>
+                            </div>
+                            {% endif %}
+                            {% endif %}
+
+                            <div>
+                                <span style="color: var(--ku-text-muted); font-weight: 600;">Initiating Custodian:</span>
+                                <span style="font-weight: 600;">{{ log['transferred_by'] }}</span>
+                            </div>
+
+                            {% if log['received_by'] %}
+                            <div>
+                                <span style="color: var(--ku-text-muted); font-weight: 600;">
+                                    {% if log['status'] == 'Rejected' %}Rejected By:{% else %}Recipient Custodian:{% endif %}
+                                </span>
+                                <span style="font-weight: 600;">{{ log['received_by'] }}</span>
+                            </div>
+                            {% endif %}
+
+                            {% if log['remarks'] %}
+                            <div style="margin-top: 8px; padding: 10px; background: var(--ku-offwhite); border-left: 3px solid var(--ku-crimson); border-radius: var(--radius-sm); font-style: italic; color: var(--ku-text);">
+                                "{{ log['remarks'] }}"
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

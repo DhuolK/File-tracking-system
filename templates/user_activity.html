@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}User Activity - File Tracking System{% endblock %}
+
+{% block content %}
+<div class="panel" style="max-width: 980px; margin: 30px auto;">
+    <div class="panel-header" style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+        <div>
+            <h2>User Activity — {{ username }}</h2>
+            <p style="color: var(--ku-text-muted);">Account summary and recent file operations for this user.</p>
+        </div>
+        <a href="{{ url_for('auth.manage_users') }}" class="btn btn-secondary">Back to Accounts</a>
+    </div>
+
+    <div class="panel-body" style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 20px;">
+        <div class="glass-card" style="padding: 24px; border-radius: 16px;">
+            <h3>Account Summary</h3>
+            <div class="summary-grid" style="display:grid; gap: 16px; margin-top: 16px;">
+                <div class="stat-card">
+                    <div class="stat-label">Files Registered</div>
+                    <div class="stat-value">{{ activity.files_registered }}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Transfers Initiated</div>
+                    <div class="stat-value">{{ activity.transfers_initiated }}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Transfers Received</div>
+                    <div class="stat-value">{{ activity.transfers_received }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-card" style="padding: 24px; border-radius: 16px;">
+            <h3>Recent File Activity</h3>
+            <div class="activity-list" style="display:grid; gap: 12px; margin-top: 16px;">
+                {% if activity.recent_files %}
+                    {% for file in activity.recent_files %}
+                    <div class="activity-item" style="padding: 12px; border: 1px solid rgba(0,0,0,.08); border-radius: 12px;">
+                        <div style="font-weight: 600;">{{ file.file_id }} — {{ file.title }}</div>
+                        <div style="font-size: 12px; color: var(--ku-text-muted);">Registered {{ file.created_at.strftime('%Y-%m-%d') }} in {{ file.current_location }}</div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div style="color: var(--ku-text-muted);">No recent files registered by this user.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="panel-body" style="margin-top: 24px;">
+        <div class="glass-card" style="padding: 24px; border-radius: 16px;">
+            <h3>Recent Transfers</h3>
+            <div class="table-responsive" style="max-height: 360px; overflow-y: auto; margin-top: 16px;">
+                <table class="custom-table" style="min-width: 100%;">
+                    <thead>
+                        <tr>
+                            <th>File</th>
+                            <th>Action</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if activity.recent_transfers %}
+                            {% for transfer in activity.recent_transfers %}
+                            <tr>
+                                <td>{{ transfer.file_id }}</td>
+                                <td>{{ transfer.status }}</td>
+                                <td>{{ transfer.transfer_type or 'N/A' }}</td>
+                                <td>{{ transfer.transfer_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="4" style="text-align: center; color: var(--ku-text-muted);">No recent transfer history for this user.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

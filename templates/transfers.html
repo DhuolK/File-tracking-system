@@ -1,0 +1,237 @@
+{% extends 'base.html' %}
+
+{% block title %}Transfers - File Tracking System{% endblock %}
+
+{% block content %}
+
+<!-- PAGE HEADER -->
+<div class="hero-banner">
+    <div class="hero-text">
+        <h2>
+            {% if session['user_role'] == 'Admin' %}
+                Institutional Transfer Management
+            {% else %}
+                File Transfers — {{ session['user_department'] }}
+            {% endif %}
+        </h2>
+        <p>View and manage all incoming and outgoing file custody transfers across departments.</p>
+    </div>
+    <div class="hero-actions">
+        <a href="{{ url_for('file.search_files') }}" class="btn btn-primary" style="background: var(--ku-green);">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" style="margin-right: 2px;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            Find File to Transfer
+        </a>
+        <a href="{{ url_for('dashboard.view_dashboard') }}" class="btn btn-outline-white">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right: 2px;"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>
+            Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<!-- STATS ROW -->
+<div class="stats-strip">
+    <div class="stat-card">
+        <div class="stat-icon crimson">
+            <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+        </div>
+        <div>
+            <div class="stat-label">Incoming Pending</div>
+            <div class="stat-value" style="color: var(--ku-crimson);">{{ incoming_pending|length }}</div>
+            <div class="stat-sub">Awaiting Your Action</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon gold">
+            <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+        </div>
+        <div>
+            <div class="stat-label">Outgoing Pending</div>
+            <div class="stat-value" style="color: var(--ku-gold);">{{ outgoing_pending|length }}</div>
+            <div class="stat-sub">Awaiting Receipt</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon green">
+            <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+        </div>
+        <div>
+            <div class="stat-label">Completed</div>
+            <div class="stat-value" style="color: var(--ku-green);">{{ completed_transfers|length }}</div>
+            <div class="stat-sub">Recent History</div>
+        </div>
+    </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div style="display: flex; flex-direction: column; gap: 20px; margin-top: 10px;">
+
+    <!-- INCOMING TRANSFERS -->
+    <div class="panel">
+        <div class="panel-header">
+            <div class="panel-title">
+                <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                <span>Incoming Transfers (Action Required)</span>
+            </div>
+            <span class="badge badge-pending">{{ incoming_pending|length }} Pending</span>
+        </div>
+        <div class="table-responsive">
+            {% if incoming_pending %}
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>File Reference</th>
+                        <th>Sender Unit</th>
+                        <th>Dispatched By</th>
+                        <th>Transfer Type</th>
+                        <th>Sent Date</th>
+                        <th>Remarks</th>
+                        <th style="text-align: right;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for transfer in incoming_pending %}
+                    <tr>
+                        <td style="font-weight: 700; color: var(--ku-crimson);">{{ transfer['file_id'] }}</td>
+                        <td><span class="dept-tag">{{ transfer['sender_department'] }}</span></td>
+                        <td style="font-weight: 500;">{{ transfer['transferred_by'] }}</td>
+                        <td style="color: var(--ku-text-muted);">{{ transfer.get('transfer_type', 'Standard') }}</td>
+                        <td style="color: var(--ku-text-muted);">{{ transfer['transfer_date'].strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td style="font-style: italic; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                            {{ transfer['remarks'] or 'N/A' }}
+                        </td>
+                        <td style="text-align: right;">
+                            <div class="action-btns" style="justify-content: flex-end;">
+                                <a href="{{ url_for('file.process_transfer', transfer_id=transfer['transfer_id'], action='accept') }}"
+                                   class="btn btn-primary"
+                                   style="padding: 4px 10px; font-size: 11px; text-transform: uppercase;"
+                                   data-confirm="Do you accept the official custody of File {{ transfer['file_id'] }}?">
+                                   Accept
+                                </a>
+                                <a href="{{ url_for('file.process_transfer', transfer_id=transfer['transfer_id'], action='reject') }}"
+                                   class="btn btn-danger"
+                                   style="padding: 4px 10px; font-size: 11px; text-transform: uppercase;"
+                                   data-confirm="Are you sure you want to REJECT custody of File {{ transfer['file_id'] }}?">
+                                   Reject
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div style="text-align: center; padding: 40px 20px; color: var(--ku-text-muted);">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--ku-green)" stroke-width="1.5" style="margin-bottom: 10px;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                <p>No pending incoming transfers. All clear!</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if session['user_role'] != 'Admin' %}
+    <!-- OUTGOING TRANSFERS -->
+    <div class="panel">
+        <div class="panel-header">
+            <div class="panel-title">
+                <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                <span>Outgoing Transfers (Awaiting Recipient)</span>
+            </div>
+        </div>
+        <div class="table-responsive">
+            {% if outgoing_pending %}
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>File ID</th>
+                        <th>Destination Unit</th>
+                        <th>Destination User</th>
+                        <th>Transfer Type</th>
+                        <th>Sent Date</th>
+                        <th>Remarks</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for transfer in outgoing_pending %}
+                    <tr>
+                        <td style="font-weight: 700; color: var(--ku-gold);">{{ transfer['file_id'] }}</td>
+                        <td><span class="dept-tag" style="border-color: var(--ku-gold);">{{ transfer['receiver_department'] }}</span></td>
+                        <td style="font-weight: 500;">
+                            {% if transfer['receiver_username'] %}
+                                {{ transfer['receiver_username'] }}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </td>
+                        <td style="color: var(--ku-text-muted);">{{ transfer.get('transfer_type', 'Standard') }}</td>
+                        <td style="color: var(--ku-text-muted);">{{ transfer['transfer_date'].strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td style="font-style: italic; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                            {{ transfer['remarks'] or 'N/A' }}
+                        </td>
+                        <td><span class="badge badge-transit">In Transit</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div style="text-align: center; padding: 30px; color: var(--ku-text-muted);">
+                <p>No outgoing dispatches currently in transit.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- COMPLETED TRANSFERS (HISTORY) -->
+    <div class="panel">
+        <div class="panel-header">
+            <div class="panel-title">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                <span>Transfer History (Recent)</span>
+            </div>
+        </div>
+        <div class="table-responsive">
+            {% if completed_transfers %}
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>File ID</th>
+                        <th>From</th>
+                        <th>To</th>
+                        <th>Initiated By</th>
+                        <th>Date</th>
+                        <th>Result</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for transfer in completed_transfers %}
+                    <tr>
+                        <td style="font-weight: 700; color: var(--ku-crimson);">{{ transfer['file_id'] }}</td>
+                        <td><span class="dept-tag">{{ transfer['sender_department'] }}</span></td>
+                        <td><span class="dept-tag" style="border-color: var(--ku-green);">{{ transfer['receiver_department'] }}</span></td>
+                        <td style="font-weight: 500;">{{ transfer['transferred_by'] }}</td>
+                        <td style="color: var(--ku-text-muted);">{{ transfer['transfer_date'].strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>
+                            {% if transfer['status'] == 'Accepted' %}
+                                <span class="badge badge-approved">Accepted</span>
+                            {% elif transfer['status'] == 'Rejected' %}
+                                <span class="badge badge-rejected">Rejected</span>
+                            {% else %}
+                                <span class="badge badge-transit">{{ transfer['status'] }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div style="text-align: center; padding: 30px; color: var(--ku-text-muted);">
+                <p>No completed transfers recorded yet.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

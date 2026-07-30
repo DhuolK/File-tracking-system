@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+
+{% block title %}HOD Approvals - File Tracking System{% endblock %}
+
+{% block content %}
+
+<!-- PAGE HEADER -->
+<div class="hero-banner" style="background: linear-gradient(135deg, var(--ku-gold) 0%, #a87b00 100%);">
+    <div class="hero-text">
+        <h2 style="color: white;">
+            {% if session['user_role'] == 'Admin' %}
+                System-Wide Cross-Department Approvals
+            {% else %}
+                HOD Approval Workflow — {{ session['user_department'] }}
+            {% endif %}
+        </h2>
+        <p style="color: rgba(255,255,255,0.9);">Manage cross-department custody transfers requiring Level 3+ authorization.</p>
+    </div>
+    <div class="hero-actions">
+        <a href="{{ url_for('dashboard.view_dashboard') }}" class="btn btn-outline-white">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right: 2px;"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>
+            Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<!-- STATS ROW -->
+<div class="stats-strip">
+    <div class="stat-card">
+        <div class="stat-icon crimson">
+            <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+        </div>
+        <div>
+            <div class="stat-label">Pending Sign-off</div>
+            <div class="stat-value" style="color: var(--ku-crimson);">{{ pending_hod_approvals|length }}</div>
+            <div class="stat-sub">Action Required</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon green">
+            <svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+        </div>
+        <div>
+            <div class="stat-label">Resolved</div>
+            <div class="stat-value" style="color: var(--ku-green);">{{ resolved_approvals|length }}</div>
+            <div class="stat-sub">Recent History</div>
+        </div>
+    </div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 20px; margin-top: 20px;">
+
+    <!-- PENDING APPROVALS -->
+    <div class="panel">
+        <div class="panel-header">
+            <div class="panel-title">
+                <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                <span>Cross-Department Dispatches Awaiting Your Sign-off</span>
+            </div>
+            <span class="badge badge-pending">{{ pending_hod_approvals|length }} Pending</span>
+        </div>
+        <div class="table-responsive">
+            {% if pending_hod_approvals %}
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>File Reference</th>
+                        <th>Sender</th>
+                        <th>Destination Unit</th>
+                        <th>Destination User</th>
+                        <th>Transfer Type</th>
+                        <th>Remarks</th>
+                        <th style="text-align: right;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for transfer in pending_hod_approvals %}
+                    <tr>
+                        <td style="font-weight: 700; color: var(--ku-crimson);">{{ transfer['file_id'] }}</td>
+                        <td>{{ transfer['transferred_by'] }}</td>
+                        <td><span class="dept-tag">{{ transfer['receiver_department'] }}</span></td>
+                        <td style="font-weight: 500;">
+                            {% if transfer['receiver_username'] %}
+                                {{ transfer['receiver_username'] }}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </td>
+                        <td style="color: var(--ku-text-muted);">{{ transfer['transfer_type'] }}</td>
+                        <td style="font-style: italic; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                            {{ transfer['remarks'] or 'N/A' }}
+                        </td>
+                        <td style="text-align: right; min-width: 170px;">
+                            <form action="{{ url_for('file.approve_hod_transfer', transfer_id=transfer['transfer_id']) }}" method="POST" style="display: inline-block;">
+                                <input type="hidden" name="action" value="approve">
+                                <button type="submit" class="btn btn-primary" style="padding: 4px 10px; font-size: 11px;">Approve</button>
+                            </form>
+                            <form action="{{ url_for('file.approve_hod_transfer', transfer_id=transfer['transfer_id']) }}" method="POST" style="display: inline-block; margin-left: 4px;">
+                                <input type="hidden" name="action" value="decline">
+                                <input type="hidden" name="hod_remarks" value="Declined by HOD">
+                                <button type="submit" class="btn btn-danger" style="padding: 4px 10px; font-size: 11px;">Decline</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div style="text-align: center; padding: 40px 20px; color: var(--ku-text-muted);">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--ku-green)" stroke-width="1.5" style="margin-bottom: 10px;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                <p>No cross-department transfers are currently awaiting your approval.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- RESOLVED APPROVALS -->
+    <div class="panel">
+        <div class="panel-header">
+            <div class="panel-title">
+                <svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+                <span>Recent Approval History</span>
+            </div>
+        </div>
+        <div class="table-responsive">
+            {% if resolved_approvals %}
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>File Reference</th>
+                        <th>Destination Unit</th>
+                        <th>Transfer Type</th>
+                        <th>Sent Date</th>
+                        <th>HOD Remarks</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for transfer in resolved_approvals %}
+                    <tr>
+                        <td style="font-weight: 700; color: var(--ku-gold);">{{ transfer['file_id'] }}</td>
+                        <td><span class="dept-tag">{{ transfer['receiver_department'] }}</span></td>
+                        <td style="color: var(--ku-text-muted);">{{ transfer['transfer_type'] }}</td>
+                        <td style="color: var(--ku-text-muted);">{{ transfer['transfer_date'].strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td style="font-style: italic; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                            {{ transfer.get('hod_remarks', '—') or '—' }}
+                        </td>
+                        <td>
+                            <span class="badge {% if transfer['status'] == 'Rejected' %}badge-rejected{% elif transfer['status'] == 'Accepted' %}badge-approved{% else %}badge-transit{% endif %}">
+                                {% if transfer['status'] == 'Pending Acceptance' %}Approved by HOD (In Transit){% else %}{{ transfer['status'] }}{% endif %}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div style="text-align: center; padding: 30px; color: var(--ku-text-muted);">
+                <p>No recently resolved approvals found.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

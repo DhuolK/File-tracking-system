@@ -1,0 +1,492 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  @import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@700&family=Source+Sans+3:wght@400;500;600&display=swap');
+  :root {
+    --cr: #8B1A1A; --cr-d: #6B1010; --cr-l: #FBE8E8;
+    --gr: #2E7D32; --gr-l: #E8F5E9;
+    --go: #B8860B; --go-l: #FFF8E1;
+    --bl: #1565C0; --bl-l: #E3F2FD;
+    --bg: #F9F6F1; --wh: #FFFFFF;
+    --bd: #DDD5CC; --tx: #1A1A1A; --mx: #6B6460;
+  }
+
+  body { font-family: 'Source Sans 3', sans-serif; background: var(--bg); color: var(--tx); }
+
+  .top-bar { background: var(--cr-d); padding: 5px 16px; font-size: 11px; color: rgba(255,255,255,0.8); display: flex; justify-content: space-between; align-items: center; }
+  .top-bar a { color: rgba(255,255,255,0.6); cursor: pointer; }
+
+  .main-nav { background: var(--wh); border-bottom: 3px solid var(--cr); padding: 10px 16px; display: flex; align-items: center; gap: 12px; }
+  .brand-seal { width: 38px; height: 38px; border-radius: 50%; background: var(--cr); border: 2px solid var(--go); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .brand-name { font-family: 'Merriweather', serif; font-size: 13px; font-weight: 700; color: var(--cr); text-transform: uppercase; line-height: 1.2; }
+  .brand-sub { font-size: 10px; color: var(--mx); letter-spacing: 0.6px; text-transform: uppercase; }
+
+  .page { padding: 16px; }
+
+  .portal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 18px; }
+
+  .portal-card {
+    border-radius: 8px; overflow: hidden;
+    border: 1.5px solid var(--bd); background: var(--wh);
+    cursor: pointer; transition: border-color 0.15s;
+  }
+  .portal-card.active-card { border-color: var(--cr); }
+  .portal-card:hover { border-color: #aaa; }
+
+  .card-header { padding: 14px 16px 12px; border-bottom: 1px solid var(--bd); }
+  .card-icon { width: 36px; height: 36px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 8px; }
+  .card-icon.red { background: var(--cr-l); color: var(--cr); }
+  .card-icon.green { background: var(--gr-l); color: var(--gr); }
+  .card-icon.blue { background: var(--bl-l); color: var(--bl); }
+  .card-title { font-size: 13px; font-weight: 600; color: var(--tx); margin-bottom: 2px; }
+  .card-url { font-size: 10px; color: var(--mx); font-family: monospace; }
+
+  .card-body { padding: 12px 16px; }
+  .rule-list { list-style: none; }
+  .rule-list li { font-size: 11px; color: var(--mx); padding: 3px 0; display: flex; align-items: flex-start; gap: 6px; line-height: 1.4; }
+  .rule-list li::before { content: ''; width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+  .rule-list.red li::before { background: var(--cr); }
+  .rule-list.green li::before { background: var(--gr); }
+  .rule-list.blue li::before { background: var(--bl); }
+
+  .card-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 3px; font-size: 10px; font-weight: 600; margin-top: 8px; }
+  .badge-red { background: var(--cr-l); color: var(--cr); }
+  .badge-green { background: var(--gr-l); color: var(--gr); }
+  .badge-blue { background: var(--bl-l); color: var(--bl); }
+  .badge-gold { background: var(--go-l); color: var(--go); }
+
+  .form-area { background: var(--wh); border-radius: 8px; border: 0.5px solid var(--bd); overflow: hidden; }
+  .form-header { padding: 14px 20px 12px; border-bottom: 2px solid var(--cr); background: var(--bg); display: flex; align-items: center; justify-content: space-between; }
+  .form-title { font-family: 'Merriweather', serif; font-size: 14px; font-weight: 700; color: var(--cr); display: flex; align-items: center; gap: 8px; }
+  .form-sub { font-size: 11px; color: var(--mx); margin-top: 2px; }
+
+  .form-body { padding: 20px; }
+  .form-tabs { display: flex; border-bottom: 1px solid var(--bd); margin-bottom: 18px; }
+  .ftab { padding: 8px 16px; font-size: 12px; font-weight: 500; border: none; background: none; cursor: pointer; color: var(--mx); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .ftab.active { color: var(--cr); border-bottom-color: var(--cr); }
+
+  .form-panel { display: none; }
+  .form-panel.active { display: block; }
+
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+  .field-row.single { grid-template-columns: 1fr; }
+  .field-group { display: flex; flex-direction: column; gap: 4px; }
+  .field-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--mx); }
+  .field-input {
+    border: 1px solid var(--bd); border-radius: 4px; padding: 8px 10px;
+    font-size: 13px; color: var(--tx); background: var(--wh); outline: none;
+    font-family: 'Source Sans 3', sans-serif; width: 100%;
+  }
+  .field-input:focus { border-color: var(--cr); }
+  .field-input.err { border-color: var(--cr); background: var(--cr-l); }
+
+  select.field-input { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B6460' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 8px center; padding-right: 28px; }
+
+  .btn-primary {
+    width: 100%; padding: 10px; border: none; border-radius: 4px;
+    font-size: 14px; font-weight: 600; cursor: pointer; letter-spacing: 0.3px;
+    font-family: 'Source Sans 3', sans-serif; margin-top: 4px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-red { background: var(--cr); color: #fff; }
+  .btn-red:hover { background: var(--cr-d); }
+  .btn-green { background: var(--gr); color: #fff; }
+  .btn-green:hover { background: #1B5E20; }
+  .btn-blue { background: var(--bl); color: #fff; }
+  .btn-blue:hover { background: #0D47A1; }
+
+  .help-text { font-size: 11px; color: var(--mx); text-align: center; margin-top: 10px; }
+  .help-link { color: var(--cr); cursor: pointer; text-decoration: underline; }
+
+  .alert { padding: 8px 12px; border-radius: 4px; font-size: 12px; margin-bottom: 14px; display: flex; align-items: flex-start; gap: 8px; }
+  .alert-gold { background: var(--go-l); color: #5d4000; border-left: 3px solid var(--go); }
+  .alert-red { background: var(--cr-l); color: var(--cr-d); border-left: 3px solid var(--cr); }
+  .alert-green { background: var(--gr-l); color: #1B5E20; border-left: 3px solid var(--gr); }
+
+  .admin-section { border: 0.5px solid var(--bd); border-radius: 6px; padding: 14px; margin-bottom: 14px; }
+  .admin-section-title { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--mx); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .user-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .user-table th { text-align: left; padding: 6px 8px; color: var(--mx); font-size: 10px; text-transform: uppercase; letter-spacing: 0.4px; border-bottom: 1px solid var(--bd); }
+  .user-table td { padding: 7px 8px; border-bottom: 0.5px solid var(--bd); }
+  .user-table tr:last-child td { border-bottom: none; }
+  .status-pill { display: inline-flex; padding: 2px 7px; border-radius: 20px; font-size: 10px; font-weight: 600; }
+  .sp-pending { background: var(--go-l); color: var(--go); }
+  .sp-active { background: var(--gr-l); color: var(--gr); }
+  .sp-suspended { background: var(--cr-l); color: var(--cr); }
+  .icon-btn { border: 0.5px solid var(--bd); background: none; border-radius: 3px; padding: 2px 5px; cursor: pointer; font-size: 13px; color: var(--mx); }
+  .icon-btn:hover { background: var(--bg); color: var(--cr); }
+
+  .divider { display: flex; align-items: center; gap: 8px; margin: 12px 0; }
+  .divider::before, .divider::after { content: ''; flex: 1; height: 0.5px; background: var(--bd); }
+  .divider span { font-size: 10px; color: var(--mx); white-space: nowrap; }
+
+  .flow-hint { background: var(--bg); border: 0.5px solid var(--bd); border-radius: 4px; padding: 10px 12px; margin-top: 12px; }
+  .flow-title { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--mx); margin-bottom: 6px; }
+  .flow-steps { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .flow-step { font-size: 10px; padding: 2px 8px; border-radius: 10px; font-weight: 500; }
+  .flow-arrow { font-size: 10px; color: var(--mx); }
+</style>
+
+<h2 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">File Tracking System — Login architecture and portal mockups</h2>
+
+<div class="top-bar">
+  <div style="display:flex;gap:14px">
+    <span>KU File Tracking System v2.4</span>
+    <span>ICT Helpdesk: ict@kabarak.ac.ke</span>
+  </div>
+  <span>Emergency access: <a>+254 51 343 508</a></span>
+</div>
+<div class="main-nav">
+  <div class="brand-seal">📁</div>
+  <div>
+    <div class="brand-name">File Tracking System</div>
+    <div class="brand-sub">Document Management Portal — Kabarak University</div>
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- PORTAL SELECTION CARDS -->
+  <div class="portal-grid">
+    <div class="portal-card active-card" onclick="showPortal('admin')">
+      <div class="card-header">
+        <div class="card-icon red"><i class="ti ti-shield-lock" aria-hidden="true"></i></div>
+        <div class="card-title">System Administrator</div>
+        <div class="card-url">fts.kabarak.ac.ke/admin</div>
+      </div>
+      <div class="card-body">
+        <ul class="rule-list red">
+          <li>Private URL — not linked anywhere public</li>
+          <li>Logs in directly, no registration</li>
+          <li>Account created at system setup only</li>
+          <li>Can create Staff accounts</li>
+          <li>Can approve, suspend or delete any user</li>
+          <li>Full audit log access</li>
+        </ul>
+        <span class="card-badge badge-red"><i class="ti ti-lock" style="font-size:10px" aria-hidden="true"></i> Direct login only</span>
+      </div>
+    </div>
+
+    <div class="portal-card" onclick="showPortal('staff')">
+      <div class="card-header">
+        <div class="card-icon green"><i class="ti ti-file-certificate" aria-hidden="true"></i></div>
+        <div class="card-title">Staff portal</div>
+        <ul class="rule-list green">
+          <li>Account provisioned by Admin only</li>
+          <li>Cannot self-register</li>
+          <li>Receives credentials via institutional email</li>
+          <li>Must change password on first login</li>
+          <li>Register new files + general transfers</li>
+          <li>Dispatch files between departments</li>
+        </ul>
+        <span class="card-badge badge-gold"><i class="ti ti-user-plus" style="font-size:10px" aria-hidden="true"></i> Admin-created accounts</span>
+      </div>
+    </div>
+
+    <div class="portal-card" onclick="showPortal('dept')">
+      <div class="card-header">
+        <div class="card-icon blue"><i class="ti ti-building" aria-hidden="true"></i></div>
+        <div class="card-title">Department User</div>
+        <div class="card-url">fts.kabarak.ac.ke/portal</div>
+      </div>
+      <div class="card-body">
+        <ul class="rule-list blue">
+          <li>Self-registers with institutional email</li>
+          <li>Account goes to Admin for approval</li>
+          <li>Cannot login until approved</li>
+          <li>View and transfer unit files only</li>
+          <li>Cannot register new files</li>
+          <li>Access scoped to own department</li>
+        </ul>
+        <span class="card-badge badge-blue"><i class="ti ti-clock" style="font-size:10px" aria-hidden="true"></i> Requires approval to login</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORM AREA -->
+  <div class="form-area">
+    <div class="form-header">
+      <div>
+        <div class="form-title" id="form-title"><i class="ti ti-shield-lock" aria-hidden="true"></i> Administrator portal</div>
+        <div class="form-sub" id="form-sub">Restricted access — authorised personnel only</div>
+      </div>
+      <div id="form-badge" style="display:flex;gap:6px;align-items:center"></div>
+    </div>
+
+    <div class="form-body">
+      <div class="form-tabs" id="form-tabs"></div>
+
+      <!-- ADMIN PANEL -->
+      <div class="form-panel active" id="panel-admin">
+        <div class="alert alert-red">
+          <i class="ti ti-alert-triangle" style="font-size:14px;flex-shrink:0;margin-top:1px" aria-hidden="true"></i>
+          <span>This portal is for System Administrators only. Unauthorised access attempts are logged.</span>
+        </div>
+        <div class="field-row">
+          <div class="field-group">
+            <label class="field-label">Admin ID</label>
+            <input class="field-input" type="text" placeholder="e.g., ADM-001" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Password</label>
+            <input class="field-input" type="password" placeholder="••••••••" />
+          </div>
+        </div>
+        <div class="field-row single">
+          <div class="field-group">
+            <label class="field-label">2FA verification code</label>
+            <input class="field-input" type="text" placeholder="6-digit code from authenticator app" />
+          </div>
+        </div>
+        <button class="btn-primary btn-red" onclick="sendPrompt('Build the Admin dashboard with user management, approval queue and audit logs')"><i class="ti ti-login" aria-hidden="true"></i> Sign in to admin panel ↗</button>
+        <div class="flow-hint">
+          <div class="flow-title">Admin capabilities</div>
+          <div class="flow-steps">
+            <span class="flow-step" style="background:#FBE8E8;color:#6B1010">Create Staff accounts</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-step" style="background:#FBE8E8;color:#6B1010">Approve dept. users</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-step" style="background:#FBE8E8;color:#6B1010">Full audit trail</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-step" style="background:#FBE8E8;color:#6B1010">Suspend / delete</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- STAFF PANEL -->
+      <div class="form-panel" id="panel-staff">
+        <div class="alert alert-gold">
+          <i class="ti ti-info-circle" style="font-size:14px;flex-shrink:0;margin-top:1px" aria-hidden="true"></i>
+          <span>Staff accounts are provisioned by the System Administrator. You cannot self-register here. Contact ICT to request access.</span>
+        </div>
+        <div class="field-row">
+          <div class="field-group">
+            <label class="field-label">Staff ID / Username</label>
+            <input class="field-input" type="text" placeholder="e.g., REG-045" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Password</label>
+            <input class="field-input" type="password" placeholder="••••••••" />
+          </div>
+        </div>
+        <button class="btn-primary btn-green" onclick="sendPrompt('Show the Staff dashboard with file registration, dispatch and transfer features')"><i class="ti ti-login" aria-hidden="true"></i> Sign in as staff ↗</button>
+        <div class="divider"><span>First time logging in?</span></div>
+        <div class="field-row single">
+          <div class="field-group">
+            <label class="field-label">Temporary password from your welcome email</label>
+            <input class="field-input" type="password" placeholder="Paste temporary password" />
+          </div>
+        </div>
+        <button class="btn-primary" style="background:var(--bg);color:var(--cr);border:1px solid var(--cr);width:100%;padding:10px;border-radius:4px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;margin-top:4px">Set new password &amp; activate account</button>
+        <div class="flow-hint">
+          <div class="flow-title">How staff accounts are created</div>
+          <div class="flow-steps">
+            <span class="flow-step" style="background:#E8F5E9;color:#1B5E20">Admin creates account</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-step" style="background:#E8F5E9;color:#1B5E20">Welcome email sent</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-step" style="background:#E8F5E9;color:#1B5E20">First-login password set</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-step" style="background:#E8F5E9;color:#1B5E20">Active</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- DEPT PANEL: login + register tabs -->
+      <div class="form-panel" id="panel-dept">
+        <div class="form-tabs" id="dept-tabs" style="margin:-4px 0 14px;border-bottom:1px solid var(--bd)">
+          <button class="ftab active" onclick="showDeptTab('login',this)">Sign in</button>
+          <button class="ftab" onclick="showDeptTab('register',this)">Request access</button>
+        </div>
+
+        <div id="dept-login">
+          <div class="alert alert-gold">
+            <i class="ti ti-clock" style="font-size:14px;flex-shrink:0;margin-top:1px" aria-hidden="true"></i>
+            <span>Your account must be approved by the Administrator before you can sign in. New registration? Allow 1–2 business days.</span>
+          </div>
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label">Institutional email</label>
+              <input class="field-input" type="email" placeholder="name@kabarak.ac.ke" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">Password</label>
+              <input class="field-input" type="password" placeholder="••••••••" />
+            </div>
+          </div>
+          <button class="btn-primary btn-blue" onclick="sendPrompt('Show what a Department User sees after login — their file view scoped to their department')"><i class="ti ti-login" aria-hidden="true"></i> Sign in ↗</button>
+          <div class="help-text">Forgot password? <span class="help-link">Reset via institutional email</span></div>
+        </div>
+
+        <div id="dept-register" style="display:none">
+          <div class="alert alert-green">
+            <i class="ti ti-info-circle" style="font-size:14px;flex-shrink:0;margin-top:1px" aria-hidden="true"></i>
+            <span>After submitting, your request goes to the Admin for approval. You will receive an email when your account is activated.</span>
+          </div>
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label">Full name</label>
+              <input class="field-input" type="text" placeholder="As on staff record" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">Staff / Student ID</label>
+              <input class="field-input" type="text" placeholder="e.g., KU/2024/0472" />
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label">Institutional email</label>
+              <input class="field-input" type="email" placeholder="name@kabarak.ac.ke" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">Academic school</label>
+              <select class="field-input">
+                <option value="">-- Select school --</option>
+                <option>School of Science &amp; Technology</option>
+                <option>School of Business</option>
+                <option>School of Education</option>
+                <option>School of Law</option>
+                <option>School of Medicine</option>
+                <option>School of Nursing</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label">Department / Unit</label>
+              <select class="field-input">
+                <option value="">-- Choose school first --</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label">Access reason</label>
+              <select class="field-input">
+                <option value="">-- Select reason --</option>
+                <option>Track department files</option>
+                <option>Transfer documents</option>
+                <option>View file status</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label">Password</label>
+              <input class="field-input" type="password" placeholder="Min. 8 characters" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">Confirm password</label>
+              <input class="field-input" type="password" placeholder="Re-enter password" />
+            </div>
+          </div>
+          <button class="btn-primary btn-blue"><i class="ti ti-send" aria-hidden="true"></i> Submit access request</button>
+          <div class="flow-hint">
+            <div class="flow-title">What happens after you submit</div>
+            <div class="flow-steps">
+              <span class="flow-step" style="background:#E3F2FD;color:#0D47A1">Request received</span>
+              <span class="flow-arrow">→</span>
+              <span class="flow-step" style="background:#E3F2FD;color:#0D47A1">Admin reviews</span>
+              <span class="flow-arrow">→</span>
+              <span class="flow-step" style="background:#E3F2FD;color:#0D47A1">Email notification</span>
+              <span class="flow-arrow">→</span>
+              <span class="flow-step" style="background:#E3F2FD;color:#0D47A1">Login enabled</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN: USER MANAGEMENT PREVIEW -->
+      <div class="form-panel" id="panel-admin-users" style="display:none">
+        <div class="admin-section">
+          <div class="admin-section-title"><i class="ti ti-clock" style="font-size:13px" aria-hidden="true"></i> Pending approval (3)</div>
+          <table class="user-table">
+            <thead><tr><th>Name</th><th>Department</th><th>Requested</th><th>Actions</th></tr></thead>
+            <tbody>
+              <tr><td>Grace Chebet</td><td>School of Medicine</td><td>25 May 2026</td><td style="display:flex;gap:4px"><button class="icon-btn" style="color:#2E7D32"><i class="ti ti-check" aria-hidden="true"></i></button><button class="icon-btn" style="color:#8B1A1A"><i class="ti ti-x" aria-hidden="true"></i></button></td></tr>
+              <tr><td>James Ngetich</td><td>School of Business</td><td>24 May 2026</td><td style="display:flex;gap:4px"><button class="icon-btn" style="color:#2E7D32"><i class="ti ti-check" aria-hidden="true"></i></button><button class="icon-btn" style="color:#8B1A1A"><i class="ti ti-x" aria-hidden="true"></i></button></td></tr>
+              <tr><td>Esther Mutai</td><td>School of Education</td><td>23 May 2026</td><td style="display:flex;gap:4px"><button class="icon-btn" style="color:#2E7D32"><i class="ti ti-check" aria-hidden="true"></i></button><button class="icon-btn" style="color:#8B1A1A"><i class="ti ti-x" aria-hidden="true"></i></button></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="admin-section">
+          <div class="admin-section-title"><i class="ti ti-users" style="font-size:13px" aria-hidden="true"></i> Create Staff account</div>
+          <div class="field-row">
+            <div class="field-group"><label class="field-label">Full name</label><input class="field-input" type="text" placeholder="Staff full name" /></div>
+            <div class="field-group"><label class="field-label">Staff ID</label><input class="field-input" type="text" placeholder="e.g., ST-046" /></div>
+          </div>
+          <div class="field-row">
+            <div class="field-group"><label class="field-label">Institutional email</label><input class="field-input" type="email" placeholder="name@kabarak.ac.ke" /></div>
+            <div class="field-group"><label class="field-label">Assigned department</label><select class="field-input"><option>Registry</option><option>Finance</option><option>Human Resources</option></select></div>
+          </div>
+          <div class="field-row">
+            <div class="field-group"><label class="field-label">Position / title</label><input class="field-input" type="text" placeholder="e.g., Lecturer, HOD, Dean" /></div>
+            <div class="field-group"><label class="field-label">Approval level</label><select class="field-input"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+          </div>
+          <button class="btn-primary btn-red" style="width:auto;padding:8px 18px;font-size:13px"><i class="ti ti-user-plus" aria-hidden="true"></i> Create &amp; send credentials</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const portals = {
+  admin: {
+    title: '<i class="ti ti-shield-lock" aria-hidden="true"></i> Administrator portal',
+    sub: 'Restricted access — authorised personnel only',
+    badge: '<span style="background:#FBE8E8;color:#6B1010;padding:3px 8px;border-radius:3px;font-size:11px;font-weight:600">fts.kabarak.ac.ke/admin</span>',
+    tabs: [
+      {id:'admin', label:'Login'},
+      {id:'admin-users', label:'User management'}
+    ]
+  },
+  staff: {
+    title: '<i class="ti ti-file-certificate" aria-hidden="true"></i> Staff portal',
+    sub: 'For university staff with provisioned accounts',
+    badge: '<span style="background:#E8F5E9;color:#1B5E20;padding:3px 8px;border-radius:3px;font-size:11px;font-weight:600">fts.kabarak.ac.ke/staff</span>',
+    tabs: [{id:'staff', label:'Login'}]
+  },
+  dept: {
+    title: '<i class="ti ti-building" aria-hidden="true"></i> Department user portal',
+    sub: 'For department staff — login or request access',
+    badge: '<span style="background:#E3F2FD;color:#0D47A1;padding:3px 8px;border-radius:3px;font-size:11px;font-weight:600">fts.kabarak.ac.ke/portal</span>',
+    tabs: [{id:'dept', label:'Login & Register'}]
+  }
+};
+
+function showPortal(key) {
+  document.querySelectorAll('.portal-card').forEach(c => c.classList.remove('active-card'));
+  event.currentTarget.classList.add('active-card');
+  const p = portals[key];
+  document.getElementById('form-title').innerHTML = p.title;
+  document.getElementById('form-sub').textContent = p.sub;
+  document.getElementById('form-badge').innerHTML = p.badge;
+  document.querySelectorAll('.form-panel').forEach(el => { el.classList.remove('active'); el.style.display = 'none'; });
+  const tabs = document.getElementById('form-tabs');
+  tabs.innerHTML = '';
+  if (p.tabs.length > 1) {
+    p.tabs.forEach((t, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'ftab' + (i===0?' active':'');
+      btn.textContent = t.label;
+      btn.onclick = () => {
+        tabs.querySelectorAll('.ftab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.form-panel').forEach(el => { el.style.display='none'; el.classList.remove('active'); });
+        const target = document.getElementById('panel-'+t.id);
+        if(target) { target.style.display='block'; target.classList.add('active'); }
+      };
+      tabs.appendChild(btn);
+    });
+  }
+  const firstPanel = document.getElementById('panel-'+p.tabs[0].id);
+  if (firstPanel) { firstPanel.style.display='block'; firstPanel.classList.add('active'); }
+}
+
+function showDeptTab(tab, btn) {
+  document.querySelectorAll('#dept-tabs .ftab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('dept-login').style.display = tab==='login' ? 'block' : 'none';
+  document.getElementById('dept-register').style.display = tab==='register' ? 'block' : 'none';
+}
+</script>

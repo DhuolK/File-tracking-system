@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+
+{% block title %}Search & Track Files - Institutional Portal{% endblock %}
+
+{% block content %}
+
+<!-- SEARCH & FILTER PANEL -->
+<div class="panel">
+    <div class="panel-header">
+        <div class="panel-title">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <span>Search & Filter Archives</span>
+        </div>
+    </div>
+    
+    <div style="padding: 20px 24px;">
+        <form action="{{ url_for('file.search_files') }}" method="GET" style="display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 15px; align-items: flex-end;">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="search_query">Search Query</label>
+                    <input type="text" name="q" id="search_query" class="form-control" placeholder="Search by File ID, Reference Code, Admission Number, or title..." value="{{ query }}">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="dept_filter">Custody Location</label>
+                <select name="department" id="dept_filter" class="form-control">
+                    <option value="">-- All Departments --</option>
+                    {% for dept in departments %}
+                        <option value="{{ dept }}" {% if dept_filter == dept %}selected{% endif %}>{{ dept }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="status_filter">Custody Status</label>
+                <select name="status" id="status_filter" class="form-control">
+                    <option value="">-- All Statuses --</option>
+                    <option value="Active" {% if status_filter == 'Active' %}selected{% endif %}>Active Custody</option>
+                    <option value="In Transit" {% if status_filter == 'In Transit' %}selected{% endif %}>In Transit</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="height: 40px; padding: 0 20px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                Apply Filters
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- RESULTS PANEL -->
+<div class="panel">
+    <div class="panel-header">
+        <div class="panel-title">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+            <span>Search Results{% if search_performed %} ({{ files|length }} files found){% endif %}</span>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        {% if search_performed %}
+            {% if files %}
+            <table class="custom-table">
+                <thead>
+                <tr>
+                    <th>File ID</th>
+                    <th>Admission No</th>
+                    <th>Reference Code</th>
+                    <th>File Folder Title</th>
+                    <th>Originating Department</th>
+                    <th>Current Custodian Unit</th>
+                    <th>Registered Date</th>
+                    <th>Status</th>
+                    <th style="text-align: right;">Audited Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for file in files %}
+                <tr>
+                    <td style="font-weight: 700; color: var(--ku-crimson);">{{ file['file_id'] }}</td>
+                    <td style="font-weight: 600;">{{ file.get('student_admission_number', '-') }}</td>
+                    <td style="font-weight: 600;">{{ file['file_number'] }}</td>
+                    <td style="font-weight: 500;">{{ file['title'] }}</td>
+                    <td style="font-size: 11px; color: var(--ku-text-muted);">{{ file['originating_department'] }}</td>
+                    <td><span class="dept-tag">{{ file['current_location'] }}</span></td>
+                    <td style="color: var(--ku-text-muted);">{{ file['created_at'].strftime('%Y-%m-%d') }}</td>
+                    <td>
+                        <span class="badge {% if file['status'] == 'Active' %}badge-active{% else %}badge-transit{% endif %}">
+                            {{ file['status'] }}
+                        </span>
+                    </td>
+                    <td style="text-align: right;">
+                        <div class="action-btns" style="justify-content: flex-end;">
+                            <a href="{{ url_for('file.track_file', file_id=file['file_id']) }}" class="act-btn" title="Track File Audit Timeline">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                                Track
+                            </a>
+                            
+                            {% if session['user_role'] != 'Admin' and file['current_location'] == session['user_department'] and file['status'] == 'Active' %}
+                            <a href="{{ url_for('file.transfer_file', file_id=file['file_id']) }}" class="act-btn" title="Initiate Custody Transfer">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                                Dispatch
+                            </a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div style="text-align: center; padding: 50px 20px; color: var(--ku-text-muted);">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom: 12px; opacity: 0.5;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <p>Start a search by entering text or selecting filters above to see matching files.</p>
+        </div>
+        {% endif %}
+    {% endif %}
+    </div>
+</div>
+
+{% endblock %}

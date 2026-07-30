@@ -1,0 +1,541 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  @import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@700&family=Source+Sans+3:wght@400;500;600&display=swap');
+
+  :root {
+    --ku-crimson: #8B1A1A;
+    --ku-crimson-dark: #6B1010;
+    --ku-crimson-light: #C0392B;
+    --ku-green: #2E7D32;
+    --ku-green-light: #388E3C;
+    --ku-gold: #B8860B;
+    --ku-white: #FFFFFF;
+    --ku-offwhite: #F9F6F1;
+    --ku-light-gray: #F2EDE8;
+    --ku-border: #DDD5CC;
+    --ku-text: #1A1A1A;
+    --ku-text-muted: #6B6460;
+  }
+
+  .wrap {
+    font-family: 'Source Sans 3', sans-serif;
+    background: var(--ku-offwhite);
+    min-height: 100vh;
+    color: var(--ku-text);
+  }
+
+  /* TOP UTILITY BAR */
+  .top-bar {
+    background: var(--ku-crimson-dark);
+    padding: 6px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: rgba(255,255,255,0.85);
+    letter-spacing: 0.3px;
+  }
+  .top-bar-links { display: flex; gap: 16px; }
+  .top-bar-links span { cursor: pointer; }
+  .top-bar-links span:hover { color: #fff; }
+  .top-bar-right { display: flex; align-items: center; gap: 12px; }
+  .top-bar-user {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .user-avatar {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--ku-gold); color: #fff;
+    font-size: 11px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* MAIN NAV */
+  .main-nav {
+    background: var(--ku-white);
+    border-bottom: 3px solid var(--ku-crimson);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-seal {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--ku-crimson); display: flex; align-items: center;
+    justify-content: center; font-size: 22px; flex-shrink: 0;
+    border: 2px solid var(--ku-gold);
+  }
+  .brand-text {}
+  .brand-title {
+    font-family: 'Merriweather', Georgia, serif;
+    font-size: 14px; font-weight: 700;
+    color: var(--ku-crimson);
+    line-height: 1.2;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .brand-sub { font-size: 10px; color: var(--ku-text-muted); letter-spacing: 0.8px; text-transform: uppercase; }
+
+  .nav-links { display: flex; gap: 4px; }
+  .nav-link {
+    padding: 6px 12px; font-size: 13px; font-weight: 500;
+    border-radius: 4px; cursor: pointer; color: var(--ku-text-muted);
+    border: none; background: none; transition: all 0.15s;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .nav-link:hover { background: var(--ku-light-gray); color: var(--ku-crimson); }
+  .nav-link.active { color: var(--ku-crimson); border-bottom: 2px solid var(--ku-green); border-radius: 0; background: none; }
+  .nav-link i { font-size: 15px; }
+
+  .nav-search {
+    display: flex; align-items: center;
+    border: 1px solid var(--ku-border); border-radius: 4px;
+    padding: 5px 10px; gap: 6px; background: var(--ku-offwhite);
+    font-size: 13px; color: var(--ku-text-muted);
+  }
+  .nav-search input { border: none; background: none; outline: none; font-size: 13px; width: 160px; }
+
+  /* PAGE */
+  .page { padding: 20px; }
+
+  /* HERO BANNER */
+  .hero-banner {
+    background: var(--ku-crimson);
+    border-radius: 6px;
+    padding: 18px 24px;
+    margin-bottom: 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: relative; overflow: hidden;
+  }
+  .hero-banner::before {
+    content: '';
+    position: absolute; right: -20px; top: -20px;
+    width: 120px; height: 120px; border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+  }
+  .hero-banner::after {
+    content: '';
+    position: absolute; right: 60px; bottom: -30px;
+    width: 80px; height: 80px; border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+  .hero-text h2 {
+    font-family: 'Merriweather', serif;
+    font-size: 18px; color: #fff; font-weight: 700; margin-bottom: 4px;
+  }
+  .hero-text p { font-size: 13px; color: rgba(255,255,255,0.75); }
+  .hero-actions { display: flex; gap: 10px; position: relative; z-index: 1; }
+  .btn-primary {
+    background: var(--ku-green); color: #fff;
+    border: none; border-radius: 4px;
+    padding: 8px 16px; font-size: 13px; font-weight: 600;
+    cursor: pointer; display: flex; align-items: center; gap: 6px;
+  }
+  .btn-primary:hover { background: var(--ku-green-light); }
+  .btn-outline-white {
+    background: none; color: #fff;
+    border: 1px solid rgba(255,255,255,0.4); border-radius: 4px;
+    padding: 8px 16px; font-size: 13px; font-weight: 500;
+    cursor: pointer; display: flex; align-items: center; gap: 6px;
+  }
+  .btn-outline-white:hover { background: rgba(255,255,255,0.1); }
+
+  /* STATS STRIP */
+  .stats-strip {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 12px; margin-bottom: 20px;
+  }
+  .stat-card {
+    background: var(--ku-white);
+    border: 0.5px solid var(--ku-border);
+    border-radius: 6px; padding: 14px 16px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .stat-icon {
+    width: 40px; height: 40px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
+  }
+  .stat-icon.crimson { background: #FBE8E8; color: var(--ku-crimson); }
+  .stat-icon.green { background: #E8F5E9; color: var(--ku-green); }
+  .stat-icon.gold { background: #FFF8E1; color: var(--ku-gold); }
+  .stat-icon.blue { background: #E3F2FD; color: #1565C0; }
+  .stat-label { font-size: 11px; color: var(--ku-text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px; }
+  .stat-value { font-size: 22px; font-weight: 600; color: var(--ku-crimson); font-family: 'Merriweather', serif; }
+  .stat-sub { font-size: 11px; color: var(--ku-green); margin-top: 1px; }
+
+  /* MAIN CONTENT GRID */
+  .content-grid { display: grid; grid-template-columns: 1fr 300px; gap: 16px; }
+
+  /* FILE TABLE */
+  .panel {
+    background: var(--ku-white);
+    border: 0.5px solid var(--ku-border);
+    border-radius: 6px; overflow: hidden;
+  }
+  .panel-header {
+    padding: 12px 16px;
+    border-bottom: 2px solid var(--ku-crimson);
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--ku-offwhite);
+  }
+  .panel-title {
+    font-size: 13px; font-weight: 600; color: var(--ku-crimson);
+    text-transform: uppercase; letter-spacing: 0.6px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .panel-title i { font-size: 16px; }
+  .filter-tabs { display: flex; gap: 4px; }
+  .ftab {
+    padding: 4px 10px; font-size: 11px; border-radius: 3px;
+    border: 1px solid var(--ku-border); cursor: pointer;
+    background: none; color: var(--ku-text-muted); font-weight: 500;
+  }
+  .ftab.active { background: var(--ku-crimson); color: #fff; border-color: var(--ku-crimson); }
+  .ftab:hover:not(.active) { background: var(--ku-light-gray); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th {
+    padding: 10px 12px; text-align: left;
+    background: var(--ku-light-gray);
+    color: var(--ku-text-muted); font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    font-weight: 600; border-bottom: 0.5px solid var(--ku-border);
+  }
+  tbody tr { border-bottom: 0.5px solid var(--ku-border); cursor: pointer; transition: background 0.1s; }
+  tbody tr:hover { background: var(--ku-offwhite); }
+  tbody tr:last-child { border-bottom: none; }
+  td { padding: 10px 12px; vertical-align: middle; }
+
+  .file-name { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+  .file-icon { font-size: 18px; }
+  .file-icon.pdf { color: #C62828; }
+  .file-icon.doc { color: #1565C0; }
+  .file-icon.img { color: #2E7D32; }
+  .file-icon.xls { color: #1B5E20; }
+
+  .badge {
+    display: inline-flex; align-items: center;
+    padding: 3px 8px; border-radius: 3px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.3px;
+  }
+  .badge-pending { background: #FFF8E1; color: #795548; border: 1px solid #FFE082; }
+  .badge-approved { background: #E8F5E9; color: #2E7D32; border: 1px solid #A5D6A7; }
+  .badge-review { background: #E3F2FD; color: #1565C0; border: 1px solid #90CAF9; }
+  .badge-rejected { background: #FBE8E8; color: #8B1A1A; border: 1px solid #EF9A9A; }
+
+  .dept-tag {
+    font-size: 11px; color: var(--ku-text-muted); background: var(--ku-light-gray);
+    padding: 2px 8px; border-radius: 2px; border-left: 2px solid var(--ku-crimson);
+  }
+
+  .action-btns { display: flex; gap: 6px; }
+  .act-btn {
+    border: 0.5px solid var(--ku-border); background: none;
+    border-radius: 4px; padding: 4px 6px; cursor: pointer; font-size: 14px;
+    color: var(--ku-text-muted);
+  }
+  .act-btn:hover { background: var(--ku-light-gray); color: var(--ku-crimson); }
+
+  /* SIDEBAR */
+  .sidebar { display: flex; flex-direction: column; gap: 14px; }
+
+  .activity-list { padding: 12px 16px; }
+  .activity-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 0; border-bottom: 0.5px solid var(--ku-border);
+    font-size: 12px;
+  }
+  .activity-item:last-child { border-bottom: none; }
+  .act-dot {
+    width: 8px; height: 8px; border-radius: 50%; margin-top: 4px; flex-shrink: 0;
+  }
+  .act-dot.crimson { background: var(--ku-crimson); }
+  .act-dot.green { background: var(--ku-green); }
+  .act-dot.gold { background: var(--ku-gold); }
+  .act-dot.blue { background: #1565C0; }
+  .act-name { font-weight: 500; color: var(--ku-text); }
+  .act-desc { color: var(--ku-text-muted); margin-top: 1px; line-height: 1.4; }
+  .act-time { font-size: 10px; color: var(--ku-text-muted); margin-top: 2px; }
+
+  .dept-list { padding: 12px 16px; }
+  .dept-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 7px 0; border-bottom: 0.5px solid var(--ku-border); font-size: 12px;
+  }
+  .dept-item:last-child { border-bottom: none; }
+  .dept-bar-wrap { width: 80px; height: 6px; background: var(--ku-light-gray); border-radius: 3px; }
+  .dept-bar { height: 6px; border-radius: 3px; background: var(--ku-crimson); }
+
+  /* GREEN ACCENT BAR at bottom */
+  .footer-strip {
+    margin-top: 20px;
+    background: var(--ku-green);
+    border-radius: 4px;
+    padding: 10px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; color: rgba(255,255,255,0.85);
+  }
+  .footer-strip strong { color: #fff; }
+</style>
+
+<div class="wrap">
+  <h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">File Tracking System Dashboard — Kabarak University style</h2>
+
+  <!-- TOP UTILITY BAR -->
+  <div class="top-bar">
+    <div class="top-bar-links">
+      <span>Staff</span>
+      <span>Finance</span>
+      <span>Academics</span>
+      <span>HR</span>
+      <span>ICT</span>
+      <span>Procurement</span>
+    </div>
+    <div class="top-bar-right">
+      <div class="top-bar-user">
+        <div class="user-avatar">JK</div>
+        <span>John Kamau &nbsp;|</span>
+        <span style="color:rgba(255,255,255,0.6); cursor:pointer;">Logout</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN NAV -->
+  <div class="main-nav">
+    <div class="brand">
+      <div class="brand-seal">📁</div>
+      <div class="brand-text">
+        <div class="brand-title">File Tracking<br>System</div>
+        <div class="brand-sub">Document Management Portal</div>
+      </div>
+    </div>
+    <div class="nav-links">
+      <button class="nav-link active"><i class="ti ti-layout-dashboard" aria-hidden="true"></i>Dashboard</button>
+      <button class="nav-link"><i class="ti ti-files" aria-hidden="true"></i>All Files</button>
+      <button class="nav-link"><i class="ti ti-send" aria-hidden="true"></i>Dispatch</button>
+      <button class="nav-link"><i class="ti ti-history" aria-hidden="true"></i>Audit Trail</button>
+      <button class="nav-link"><i class="ti ti-report" aria-hidden="true"></i>Reports</button>
+      <button class="nav-link"><i class="ti ti-settings" aria-hidden="true"></i>Settings</button>
+    </div>
+    <div class="nav-search">
+      <i class="ti ti-search" aria-hidden="true"></i>
+      <input type="text" placeholder="Search files, ref no..." />
+    </div>
+  </div>
+
+  <!-- PAGE BODY -->
+  <div class="page">
+
+    <!-- HERO BANNER -->
+    <div class="hero-banner">
+      <div class="hero-text">
+        <h2>Document Tracking — Staff Portal</h2>
+        <p>Providing efficient, accountable file management across university staff and departments</p>
+      </div>
+      <div class="hero-actions">
+        <button class="btn-primary"><i class="ti ti-plus" aria-hidden="true"></i> New File</button>
+        <button class="btn-outline-white"><i class="ti ti-upload" aria-hidden="true"></i> Batch Upload</button>
+      </div>
+    </div>
+
+    <!-- STATS STRIP -->
+    <div class="stats-strip">
+      <div class="stat-card">
+        <div class="stat-icon crimson"><i class="ti ti-files" aria-hidden="true"></i></div>
+        <div>
+          <div class="stat-label">Total Files</div>
+          <div class="stat-value">2,847</div>
+          <div class="stat-sub">↑ 12 this week</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon gold"><i class="ti ti-clock" aria-hidden="true"></i></div>
+        <div>
+          <div class="stat-label">Pending Review</div>
+          <div class="stat-value">143</div>
+          <div class="stat-sub" style="color:#B8860B;">Awaiting action</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green"><i class="ti ti-circle-check" aria-hidden="true"></i></div>
+        <div>
+          <div class="stat-label">Approved Today</div>
+          <div class="stat-value">38</div>
+          <div class="stat-sub">↑ 5 from yesterday</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon blue"><i class="ti ti-arrow-right-circle" aria-hidden="true"></i></div>
+        <div>
+          <div class="stat-label">In Transit</div>
+          <div class="stat-value">27</div>
+          <div class="stat-sub" style="color:#1565C0;">Across departments</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTENT GRID -->
+    <div class="content-grid">
+
+      <!-- FILE TABLE -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><i class="ti ti-table" aria-hidden="true"></i> File Register</div>
+          <div class="filter-tabs">
+            <button class="ftab active">All</button>
+            <button class="ftab">Pending</button>
+            <button class="ftab">Approved</button>
+            <button class="ftab">Review</button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>File / Reference</th>
+              <th>Department</th>
+              <th>Submitted</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><div class="file-name"><i class="ti ti-file-type-pdf file-icon pdf" aria-hidden="true"></i><div><div>Student Admission Form — S/2024/001</div><div style="font-size:11px;color:#6B6460;font-weight:400;">Jane Wanjiku Njoroge</div></div></div></td>
+              <td><span class="dept-tag">Staff</span></td>
+              <td>May 24, 2026</td>
+              <td><span class="badge badge-pending">Pending</span></td>
+              <td><div class="action-btns"><button class="act-btn"><i class="ti ti-eye" aria-hidden="true"></i></button><button class="act-btn"><i class="ti ti-edit" aria-hidden="true"></i></button><button class="act-btn"><i class="ti ti-send" aria-hidden="true"></i></button></div></td>
+            </tr>
+            <tr>
+              <td><div class="file-name"><i class="ti ti-file-type-doc file-icon doc" aria-hidden="true"></i><div><div>Faculty Contract Renewal — HR/2024/078</div><div style="font-size:11px;color:#6B6460;font-weight:400;">Dr. Peter Mutua</div></div></div></td>
+              <td><span class="dept-tag" style="border-color:var(--ku-green);">Human Resources</span></td>
+              <td>May 22, 2026</td>
+              <td><span class="badge badge-approved">Approved</span></td>
+              <td><div class="action-btns"><button class="act-btn"><i class="ti ti-eye" aria-hidden="true"></i></button><button class="act-btn"><i class="ti ti-download" aria-hidden="true"></i></button><button class="act-btn"><i class="ti ti-send" aria-hidden="true"></i></button></div></td>
+            </tr>
+            <tr>
+              <td><div class="file-name"><i class="ti ti-file-spreadsheet file-icon xls" aria-hidden="true"></i><div><div>Budget Proposal FY2025 — FIN/2024/031</div><div style="font-size:11px;color:#6B6460;font-weight:400;">Finance Office</div></div></div></td>
+              <td><span class="dept-tag" style="border-color:#1565C0;">Finance</span></td>
+              <td>May 20, 2026</td>
+              <td><span class="badge badge-review">In Review</span></td>
+              <td><div class="action-btns"><button class="act-btn"><i class="ti ti-eye" aria-hidden="true"></i></button><button class="act-btn"><i class="ti ti-edit" aria-hidden="true"></i></button><button class="act-btn"><i class="ti ti-send" aria-hidden="true"></i></button></div></td>
+            </tr>
+            <tr>
+              <td><div class="file-name"><i class="ti ti-file-type-pdf file-icon pdf" aria-hidden="true"></i><div><div>Research Grant Application — RES/2024/012</div><div style="font-size:11px;color:#6B6460;font-weight:400;">Prof. Grace Chebet</div></div></div></td>
+              <td><span class="dept-tag" style="border-color:var(--ku-gold);">Research</span></td>
+              <td>May 19, 2026</td>
+              <td><span class="badge badge-pending">Pending</span></td>
+              <td><div class="action-btns"><button class="act-btn"><i class="ti ti-eye" aria-hidden="true"></i></button><button class="act-btn"><i class="ti ti-edit" aria-hidden="true"></i></button><button class="act-btn"><i class="ti ti-send" aria-hidden="true"></i></button></div></td>
+            </tr>
+            <tr>
+              <td><div class="file-name"><i class="ti ti-file-type-doc file-icon doc" aria-hidden="true"></i><div><div>Procurement Request — PROC/2024/099</div><div style="font-size:11px;color:#6B6460;font-weight:400;">ICT Department</div></div></div></td>
+              <td><span class="dept-tag" style="border-color:#555;">Procurement</span></td>
+              <td>May 18, 2026</td>
+              <td><span class="badge badge-rejected">Rejected</span></td>
+              <td><div class="action-btns"><button class="act-btn"><i class="ti ti-eye" aria-hidden="true"></i></button><button class="act-btn"><i class="ti ti-refresh" aria-hidden="true"></i></button><button class="act-btn"><i class="ti ti-trash" aria-hidden="true"></i></button></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- SIDEBAR -->
+      <div class="sidebar">
+
+        <!-- RECENT ACTIVITY -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title"><i class="ti ti-activity" aria-hidden="true"></i> Recent Activity</div>
+          </div>
+          <div class="activity-list">
+            <div class="activity-item">
+              <div class="act-dot green"></div>
+              <div>
+                <div class="act-name">HR/2024/078 Approved</div>
+                <div class="act-desc">Dr. Mutua's contract signed by VC</div>
+                <div class="act-time">Today, 10:32 AM</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="act-dot crimson"></div>
+              <div>
+                <div class="act-name">S/2024/001 Received</div>
+                <div class="act-desc">Admission file logged by staff</div>
+                <div class="act-time">Today, 9:14 AM</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="act-dot blue"></div>
+              <div>
+                <div class="act-name">FIN/2024/031 In Transit</div>
+                <div class="act-desc">Sent to Deputy Vice-Chancellor</div>
+                <div class="act-time">Yesterday, 4:00 PM</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="act-dot gold"></div>
+              <div>
+                <div class="act-name">PROC/2024/099 Returned</div>
+                <div class="act-desc">Missing supporting documents</div>
+                <div class="act-time">Yesterday, 2:30 PM</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DEPARTMENTS -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title"><i class="ti ti-building" aria-hidden="true"></i> By Department</div>
+          </div>
+          <div class="dept-list">
+            <div class="dept-item">
+              <span>Registry</span>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <div class="dept-bar-wrap"><div class="dept-bar" style="width:90%;"></div></div>
+                <span style="font-size:11px;color:var(--ku-crimson);font-weight:600;">842</span>
+              </div>
+            </div>
+            <div class="dept-item">
+              <span>Finance</span>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <div class="dept-bar-wrap"><div class="dept-bar" style="width:65%;background:var(--ku-gold);"></div></div>
+                <span style="font-size:11px;color:var(--ku-gold);font-weight:600;">612</span>
+              </div>
+            </div>
+            <div class="dept-item">
+              <span>HR</span>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <div class="dept-bar-wrap"><div class="dept-bar" style="width:50%;background:var(--ku-green);"></div></div>
+                <span style="font-size:11px;color:var(--ku-green);font-weight:600;">471</span>
+              </div>
+            </div>
+            <div class="dept-item">
+              <span>Research</span>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <div class="dept-bar-wrap"><div class="dept-bar" style="width:38%;background:#1565C0;"></div></div>
+                <span style="font-size:11px;color:#1565C0;font-weight:600;">354</span>
+              </div>
+            </div>
+            <div class="dept-item">
+              <span>Procurement</span>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <div class="dept-bar-wrap"><div class="dept-bar" style="width:28%;background:#555;"></div></div>
+                <span style="font-size:11px;color:#555;font-weight:600;">268</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- GREEN FOOTER STRIP -->
+    <div class="footer-strip">
+      <span>📋 <strong>KU File Tracking System</strong> — Providing accountable, transparent document management</span>
+      <span>Portal v2.4 &nbsp;|&nbsp; ICT Dept &nbsp;|&nbsp; www.kabarak.ac.ke</span>
+    </div>
+
+  </div>
+</div>
